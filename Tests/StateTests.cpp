@@ -98,7 +98,8 @@ public:
                 expect (v >= -1.0f && v <= 1.0f);
                 peak = std::max (peak, std::abs (v));
             }
-            expectGreaterThan (peak, 0.5f, preset.name);
+            expectGreaterThan (peak, 0.5f, preset.getName (i18n::Language::english));
+            expect (preset.getName (i18n::Language::french).isNotEmpty() && preset.getName (i18n::Language::english).isNotEmpty());
             if (preset.state.mode == EditMode::points)
                 expectGreaterOrEqual ((int) preset.state.points.size(), WaveformState::kMinPoints);
         }
@@ -145,15 +146,20 @@ public:
         {
             const auto file = juce::File::createTempFile (kWaveformFileExtension);
             const auto state = examplePointsState();
-            expect (saveWaveformFile (state, file).wasOk());
+            expect (saveWaveformFile (state, file) == FileError::none);
 
-            juce::String error;
+            auto error = FileError::none;
             const auto loaded = loadWaveformFile (file, error);
             expect (loaded.has_value() && *loaded == state);
+            expect (error == FileError::none);
 
             file.replaceWithText ("ceci n'est pas du XML");
             expect (! loadWaveformFile (file, error).has_value());
-            expect (error.isNotEmpty());
+            expect (error == FileError::notXml);
+
+            file.replaceWithText ("<AUTRE/>");
+            expect (! loadWaveformFile (file, error).has_value());
+            expect (error == FileError::invalidWaveform);
             file.deleteFile();
         }
 

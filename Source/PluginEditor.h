@@ -2,6 +2,7 @@
 
 #include "PluginProcessor.h"
 #include "dsp/WaveShapes.h"
+#include "i18n/Strings.h"
 #include "ui/Theme.h"
 #include "ui/WaveformEditor.h"
 
@@ -29,11 +30,13 @@ private:
         std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> attachment;
     };
 
-    void changeListenerCallback (juce::ChangeBroadcaster*) override { updateButtonStates(); }
+    void changeListenerCallback (juce::ChangeBroadcaster*) override;
     void updateButtonStates();
+    void applyLanguage(); // (ré)écrit tous les textes dans la langue choisie
+    juce::String tr (wavesketch::i18n::Text text) const { return language->tr (text); }
 
     void addKnob (Knob&, const juce::String& paramId, const juce::String& name);
-    void addButton (juce::Button&, const juce::String& name, const juce::String& tooltip, std::function<void()> onClick);
+    void addButton (juce::Button&, std::function<void()> onClick);
     void applyToWaveform (const juce::String& actionName,
                           const std::function<void (wavesketch::WaveformState&)>& operation);
     void setMode (wavesketch::EditMode);
@@ -43,9 +46,11 @@ private:
     void layoutKnobGroup (juce::Rectangle<int> area, std::initializer_list<Knob*> knobs);
 
     WaveSketchProcessor& audioProcessor;
+    juce::SharedResourcePointer<wavesketch::i18n::LanguageSettings> language;
     wavesketch::theme::LookAndFeel lookAndFeel;
     juce::TooltipWindow tooltipWindow { this, 600 };
 
+    juce::TextButton frenchButton, englishButton;
     juce::TextButton freehandModeButton, pointsModeButton;
     juce::ComboBox presetBox;
     juce::TextButton openButton, saveButton, undoButton, redoButton;

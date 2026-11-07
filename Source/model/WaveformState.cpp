@@ -215,31 +215,24 @@ std::optional<WaveformState> WaveformState::fromValueTree (const juce::ValueTree
 }
 
 //==============================================================================
-juce::Result saveWaveformFile (const WaveformState& state, const juce::File& file)
+FileError saveWaveformFile (const WaveformState& state, const juce::File& file)
 {
     const auto xml = state.toValueTree().createXml();
-
-    if (xml == nullptr || ! xml->writeTo (file))
-        return juce::Result::fail (juce::String::fromUTF8 ("Impossible d'écrire le fichier ") + file.getFullPathName());
-
-    return juce::Result::ok();
+    return xml != nullptr && xml->writeTo (file) ? FileError::none : FileError::cannotWrite;
 }
 
-std::optional<WaveformState> loadWaveformFile (const juce::File& file, juce::String& errorMessage)
+std::optional<WaveformState> loadWaveformFile (const juce::File& file, FileError& error)
 {
     const auto xml = juce::XmlDocument::parse (file);
 
     if (xml == nullptr)
     {
-        errorMessage = "Ce fichier n'est pas un fichier XML lisible.";
+        error = FileError::notXml;
         return std::nullopt;
     }
 
     auto state = WaveformState::fromValueTree (juce::ValueTree::fromXml (*xml));
-
-    if (! state)
-        errorMessage = "Ce fichier ne contient pas de waveform WaveSketch valide.";
-
+    error = state ? FileError::none : FileError::invalidWaveform;
     return state;
 }
 

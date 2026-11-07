@@ -123,7 +123,7 @@ void WaveformEditor::mouseDown (const juce::MouseEvent& e)
         if (hit >= 0)
         {
             draggedPoint = hit;
-            gestureName = juce::String::fromUTF8 ("Déplacer un point");
+            gestureName = language->tr (i18n::Text::actionMovePoint);
         }
         else if (state.points.size() < static_cast<size_t> (WaveformState::kMaxPoints))
         {
@@ -138,7 +138,7 @@ void WaveformEditor::mouseDown (const juce::MouseEvent& e)
                 if (state.points[i] == newPoint)
                     draggedPoint = static_cast<int> (i);
 
-            gestureName = "Ajouter un point";
+            gestureName = language->tr (i18n::Text::actionAddPoint);
             pushLiveState();
         }
 
@@ -150,7 +150,7 @@ void WaveformEditor::mouseDown (const juce::MouseEvent& e)
         return;
 
     beginGesture();
-    gestureName = "Dessin";
+    gestureName = language->tr (i18n::Text::actionDraw);
 
     // Un simple clic modifie la largeur d'un pixel autour du curseur.
     const float index = xToIndex (e.position.x);
@@ -256,7 +256,7 @@ void WaveformEditor::deletePoint (int index)
     auto points = state.points;
     points.erase (points.begin() + index);
     hoveredPoint = -1;
-    audioProcessor.applyWaveformChange (WaveformState::fromPoints (std::move (points)), "Supprimer un point");
+    audioProcessor.applyWaveformChange (WaveformState::fromPoints (std::move (points)), language->tr (i18n::Text::actionDeletePoint));
 }
 
 //==============================================================================
@@ -277,9 +277,7 @@ void WaveformEditor::paint (juce::Graphics& g)
         paintPoints (g);
 
     // Aide discrète en haut à gauche, rappelant les gestes du mode actuel.
-    const auto hint = state.mode == EditMode::points
-        ? juce::String::fromUTF8 ("Points · clic : ajouter · glisser : déplacer · clic droit / double-clic : supprimer")
-        : juce::String::fromUTF8 ("Main levée · cliquer-glisser pour dessiner une période");
+    const auto hint = language->tr (state.mode == EditMode::points ? i18n::Text::hintPoints : i18n::Text::hintFreehand);
     const juce::Font hintFont (juce::FontOptions (12.5f));
     const float hintWidth = juce::GlyphArrangement::getStringWidth (hintFont, hint) + 14.0f;
     const auto hintArea = juce::Rectangle<float> (area.getX() + 6.0f, area.getY() + 6.0f,

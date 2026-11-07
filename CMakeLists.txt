@@ -56,6 +56,7 @@ set(WAVESKETCH_SOURCES
     Source/dsp/SynthEngine.cpp
     Source/model/WaveformState.cpp
     Source/model/Presets.cpp
+    Source/i18n/Strings.cpp
     Source/Parameters.cpp
     Source/PluginProcessor.cpp
     Source/PluginEditor.cpp
@@ -98,6 +99,7 @@ target_sources(WaveSketchTests
         Tests/WaveformOpsTests.cpp
         Tests/MipmapTests.cpp
         Tests/StateTests.cpp
+        Tests/LanguageTests.cpp
         Tests/Snapshots.cpp)
 
 target_include_directories(WaveSketchTests PRIVATE Source)

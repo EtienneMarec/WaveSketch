@@ -164,6 +164,14 @@ Pour chaque échelle : *Paramètres Windows → Système → Écran → Échelle
 - [ ] Dessiner vite en grande taille de fenêtre : l'affichage reste fluide (pas de saccades visibles).
 - [ ] Fermer la fenêtre en tenant une note du clavier virtuel : la note s'arrête (pas de note bloquée).
 
+**Langue (FR / EN)**
+- [ ] Boutons **FR / EN** à côté du titre : tous les textes changent immédiatement (boutons, info-bulles, menu Presets, aide de la zone de dessin, titres ENVELOPPE / ENVELOPE et SORTIE / OUTPUT).
+- [ ] Changer de langue pendant qu'une note joue : aucun effet sur le son.
+- [ ] Deux instances ouvertes : changer la langue dans l'une met aussi l'autre à jour.
+- [ ] Fermer et rouvrir Ableton : la langue choisie est conservée.
+- [ ] En anglais, les messages d'erreur (ouvrir un fichier invalide) et les info-bulles Undo / Redo sont aussi en anglais.
+- [ ] Les noms des paramètres dans Ableton (Attack, Volume…) ne changent pas avec la langue, et l'automatisation existante continue de fonctionner.
+
 **Distribution**
 - [ ] `package.bat` crée `dist\WaveSketch-0.1.0-win64.zip` contenant `WaveSketch.vst3`, `WaveSketch.exe` et `INSTALLATION.txt`.
 - [ ] En suivant **uniquement** `INSTALLATION.txt` (sur un autre PC si possible), le plugin s'installe et apparaît dans Ableton.

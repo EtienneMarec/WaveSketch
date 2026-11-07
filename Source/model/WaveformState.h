@@ -66,9 +66,19 @@ WaveformData renderPoints (const std::vector<ControlPoint>& points);
 // Trie, borne et dédoublonne une liste de points.
 std::vector<ControlPoint> sanitisePoints (std::vector<ControlPoint> points);
 
-// Fichiers de waveform (.wavesketch, format XML).
+// Fichiers de waveform (.wavesketch, format XML). Les erreurs sont des codes : c'est l'interface
+// qui les affiche dans la langue choisie.
 inline constexpr const char* kWaveformFileExtension = ".wavesketch";
-juce::Result saveWaveformFile (const WaveformState&, const juce::File&);
-std::optional<WaveformState> loadWaveformFile (const juce::File&, juce::String& errorMessage);
+
+enum class FileError
+{
+    none,
+    notXml,          // fichier illisible ou pas du XML
+    invalidWaveform, // XML valide mais pas une waveform WaveSketch
+    cannotWrite
+};
+
+FileError saveWaveformFile (const WaveformState&, const juce::File&);
+std::optional<WaveformState> loadWaveformFile (const juce::File&, FileError& error);
 
 } // namespace wavesketch

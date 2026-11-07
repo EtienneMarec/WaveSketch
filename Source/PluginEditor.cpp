@@ -4,12 +4,12 @@
 #include "model/Presets.h"
 
 using namespace wavesketch;
+using i18n::Text;
 
 namespace
 {
     constexpr int kModeGroup = 1001;
-
-    juce::String utf8 (const char* text) { return juce::String::fromUTF8 (text); }
+    constexpr int kLanguageGroup = 1002;
 
     // Dossier proposé par les boîtes de dialogue : le dernier utilisé, sinon Documents\WaveSketch.
     juce::File& lastWaveformFolder()
@@ -66,57 +66,65 @@ WaveSketchEditor::WaveSketchEditor (WaveSketchProcessor& p)
 {
     setLookAndFeel (&lookAndFeel);
 
+    // --- Langue de l'interface (FR / EN) ---
+    for (auto* b : { &frenchButton, &englishButton })
+    {
+        b->setClickingTogglesState (true);
+        b->setRadioGroupId (kLanguageGroup);
+    }
+    frenchButton.setButtonText ("FR");
+    englishButton.setButtonText ("EN");
+    addButton (frenchButton, [this] { language->setLanguage (i18n::Language::french); });
+    addButton (englishButton, [this] { language->setLanguage (i18n::Language::english); });
+
     // --- Mode d'édition (boutons exclusifs) ---
     for (auto* b : { &freehandModeButton, &pointsModeButton })
     {
         b->setClickingTogglesState (true);
         b->setRadioGroupId (kModeGroup);
     }
-    addButton (freehandModeButton, utf8 ("Main levée"), "Dessiner librement la courbe", [this] { setMode (EditMode::freehand); });
-    addButton (pointsModeButton, "Points",
-               utf8 ("Clic : ajouter un point. Glisser : déplacer. Clic droit ou double-clic : supprimer."),
-               [this] { setMode (EditMode::points); });
+    addButton (freehandModeButton, [this] { setMode (EditMode::freehand); });
+    addButton (pointsModeButton, [this] { setMode (EditMode::points); });
 
     // --- Presets et fichiers ---
-    presetBox.setTextWhenNothingSelected ("Presets");
-    presetBox.setTooltip (utf8 ("Waveforms intégrées"));
-    const auto& presets = getBuiltInPresets();
-    for (int i = 0; i < static_cast<int> (presets.size()); ++i)
-        presetBox.addItem (presets[static_cast<size_t> (i)].name, i + 1);
     presetBox.onChange = [this]
     {
         const int index = presetBox.getSelectedId() - 1;
         const auto& list = getBuiltInPresets();
         if (index >= 0 && index < static_cast<int> (list.size()))
-            audioProcessor.applyWaveformChange (list[static_cast<size_t> (index)].state, "Preset " + list[static_cast<size_t> (index)].name);
+        {
+            const auto& preset = list[static_cast<size_t> (index)];
+            audioProcessor.applyWaveformChange (preset.state,
+                                                tr (Text::actionPreset).replace ("{name}", preset.getName (language->getLanguage())));
+        }
         presetBox.setSelectedId (0, juce::dontSendNotification);
     };
     addAndMakeVisible (presetBox);
 
-    addButton (openButton, utf8 ("Ouvrir…"), "Charger une waveform depuis un fichier .wavesketch", [this] { openWaveformFile(); });
-    addButton (saveButton, utf8 ("Enregistrer…"), "Enregistrer la waveform dans un fichier .wavesketch", [this] { saveWaveformFile(); });
-    addButton (undoButton, "Annuler", "Annuler (Ctrl+Z)", [this] { audioProcessor.getUndoManager().undo(); });
-    addButton (redoButton, utf8 ("Rétablir"), utf8 ("Rétablir (Ctrl+Y)"), [this] { audioProcessor.getUndoManager().redo(); });
+    addButton (openButton, [this] { openWaveformFile(); });
+    addButton (saveButton, [this] { saveWaveformFile(); });
+    addButton (undoButton, [this] { audioProcessor.getUndoManager().undo(); });
+    addButton (redoButton, [this] { audioProcessor.getUndoManager().redo(); });
 
     // --- Formes de base et outils ---
-    const auto addShape = [this] (juce::TextButton& button, const char* name, BasicShape shape)
+    const auto addShape = [this] (juce::TextButton& button, Text name, BasicShape shape)
     {
-        addButton (button, utf8 (name), utf8 ("Remplace le dessin par cette forme"), [this, shape, name]
+        addButton (button, [this, shape, name]
         {
-            audioProcessor.applyWaveformChange (WaveformState::fromSamples (makeBasicShape (shape)), utf8 ("Forme ") + utf8 (name));
+            audioProcessor.applyWaveformChange (WaveformState::fromSamples (makeBasicShape (shape)),
+                                                tr (Text::actionShape).replace ("{name}", tr (name)));
         });
     };
-    addShape (sineButton,     "Sinus",         BasicShape::sine);
-    addShape (triangleButton, "Triangle",      BasicShape::triangle);
-    addShape (sawButton,      "Dents de scie", BasicShape::saw);
-    addShape (squareButton,   "Carré",         BasicShape::square);
+    addShape (sineButton,     Text::shapeSine,     BasicShape::sine);
+    addShape (triangleButton, Text::shapeTriangle, BasicShape::triangle);
+    addShape (sawButton,      Text::shapeSaw,      BasicShape::saw);
+    addShape (squareButton,   Text::shapeSquare,   BasicShape::square);
 
-    addButton (smoothButton, "Lisser", utf8 ("Adoucit la courbe (cliquer plusieurs fois pour lisser davantage)"),
-               [this] { applyToWaveform ("Lisser", [] (WaveformState& s) { ops::smooth (s.samples); }); });
+    addButton (smoothButton, [this] { applyToWaveform (tr (Text::smooth), [] (WaveformState& s) { ops::smooth (s.samples); }); });
 
-    addButton (invertButton, "Inverser", utf8 ("Inversion de phase : retourne la courbe verticalement"), [this]
+    addButton (invertButton, [this]
     {
-        applyToWaveform ("Inverser", [] (WaveformState& s)
+        applyToWaveform (tr (Text::invert), [] (WaveformState& s)
         {
             if (s.mode == EditMode::points)
             {
@@ -132,21 +140,20 @@ WaveSketchEditor::WaveSketchEditor (WaveSketchProcessor& p)
         });
     });
 
-    addButton (resetButton, utf8 ("Réinitialiser"), utf8 ("Revient au sinus de départ"), [this]
+    addButton (resetButton, [this]
     {
-        audioProcessor.applyWaveformChange (WaveformState::fromSamples (makeBasicShape (BasicShape::sine)), utf8 ("Réinitialiser"));
+        audioProcessor.applyWaveformChange (WaveformState::fromSamples (makeBasicShape (BasicShape::sine)), tr (Text::reset));
     });
 
     addAndMakeVisible (waveformEditor);
 
-    // --- Réglages ---
+    // --- Réglages (noms identiques en français et en anglais) ---
     addKnob (attackKnob,  params::attack,    "Attack");
     addKnob (decayKnob,   params::decay,     "Decay");
     addKnob (sustainKnob, params::sustain,   "Sustain");
     addKnob (releaseKnob, params::release,   "Release");
     addKnob (gainKnob,    params::gain,      "Volume");
     addKnob (bendKnob,    params::bendRange, "Bend");
-    bendKnob.slider.setTooltip (utf8 ("Amplitude de la molette de pitch bend, en demi-tons"));
 
     keyboard.setAvailableRange (24, 108);
     keyboard.setLowestVisibleKey (48);
@@ -155,7 +162,8 @@ WaveSketchEditor::WaveSketchEditor (WaveSketchProcessor& p)
 
     audioProcessor.addChangeListener (this);
     audioProcessor.getUndoManager().addChangeListener (this);
-    updateButtonStates();
+    language->addChangeListener (this);
+    applyLanguage();
 
     // À lire avant setResizeLimits(), qui redimensionne déjà la fenêtre (et donc écrase la taille mémorisée).
     const auto saved = audioProcessor.getSavedEditorSize();
@@ -176,6 +184,7 @@ WaveSketchEditor::WaveSketchEditor (WaveSketchProcessor& p)
 
 WaveSketchEditor::~WaveSketchEditor()
 {
+    language->removeChangeListener (this);
     audioProcessor.getUndoManager().removeChangeListener (this);
     audioProcessor.removeChangeListener (this);
 
@@ -204,13 +213,59 @@ void WaveSketchEditor::addKnob (Knob& knob, const juce::String& paramId, const j
         audioProcessor.getParameters(), paramId, knob.slider);
 }
 
-void WaveSketchEditor::addButton (juce::Button& button, const juce::String& name, const juce::String& tooltip,
-                                  std::function<void()> onClick)
+void WaveSketchEditor::addButton (juce::Button& button, std::function<void()> onClick)
 {
-    button.setButtonText (name);
-    button.setTooltip (tooltip);
     button.onClick = std::move (onClick);
     addAndMakeVisible (button);
+}
+
+void WaveSketchEditor::applyLanguage()
+{
+    const auto lang = language->getLanguage();
+    frenchButton.setToggleState (lang == i18n::Language::french, juce::dontSendNotification);
+    englishButton.setToggleState (lang == i18n::Language::english, juce::dontSendNotification);
+    frenchButton.setTooltip (tr (Text::languageTooltip));
+    englishButton.setTooltip (tr (Text::languageTooltip));
+
+    const auto setText = [this] (juce::Button& b, Text label, Text tooltip)
+    {
+        b.setButtonText (tr (label));
+        b.setTooltip (tr (tooltip));
+    };
+
+    setText (freehandModeButton, Text::modeFreehand, Text::modeFreehandTooltip);
+    setText (pointsModeButton,   Text::modePoints,   Text::modePointsTooltip);
+    setText (openButton,         Text::open,         Text::openTooltip);
+    setText (saveButton,         Text::save,         Text::saveTooltip);
+    setText (undoButton,         Text::undo,         Text::undoTooltip);
+    setText (redoButton,         Text::redo,         Text::redoTooltip);
+    setText (sineButton,         Text::shapeSine,     Text::shapeTooltip);
+    setText (triangleButton,     Text::shapeTriangle, Text::shapeTooltip);
+    setText (sawButton,          Text::shapeSaw,      Text::shapeTooltip);
+    setText (squareButton,       Text::shapeSquare,   Text::shapeTooltip);
+    setText (smoothButton,       Text::smooth,        Text::smoothTooltip);
+    setText (invertButton,       Text::invert,        Text::invertTooltip);
+    setText (resetButton,        Text::reset,         Text::resetTooltip);
+    bendKnob.slider.setTooltip (tr (Text::bendTooltip));
+
+    presetBox.clear (juce::dontSendNotification);
+    presetBox.setTextWhenNothingSelected (tr (Text::presets));
+    presetBox.setTooltip (tr (Text::presetsTooltip));
+    const auto& presets = getBuiltInPresets();
+    for (int i = 0; i < static_cast<int> (presets.size()); ++i)
+        presetBox.addItem (presets[static_cast<size_t> (i)].getName (lang), i + 1);
+
+    updateButtonStates();
+    waveformEditor.repaint();
+    repaint();
+}
+
+void WaveSketchEditor::changeListenerCallback (juce::ChangeBroadcaster* source)
+{
+    if (source == &language.get())
+        applyLanguage();
+    else
+        updateButtonStates();
 }
 
 void WaveSketchEditor::applyToWaveform (const juce::String& actionName,
@@ -225,7 +280,7 @@ void WaveSketchEditor::setMode (EditMode mode)
 {
     const auto state = audioProcessor.getWaveformState();
     audioProcessor.applyWaveformChange (state.withMode (mode),
-                                        mode == EditMode::points ? "Mode points" : utf8 ("Mode main levée"));
+                                        tr (mode == EditMode::points ? Text::actionPointsMode : Text::actionFreehandMode));
 }
 
 void WaveSketchEditor::updateButtonStates()
@@ -238,8 +293,10 @@ void WaveSketchEditor::updateButtonStates()
     auto& undo = audioProcessor.getUndoManager();
     undoButton.setEnabled (undo.canUndo());
     redoButton.setEnabled (undo.canRedo());
-    undoButton.setTooltip (undo.canUndo() ? "Annuler : " + undo.getUndoDescription() + " (Ctrl+Z)" : "Annuler (Ctrl+Z)");
-    redoButton.setTooltip (undo.canRedo() ? utf8 ("Rétablir : ") + undo.getRedoDescription() + " (Ctrl+Y)" : utf8 ("Rétablir (Ctrl+Y)"));
+    undoButton.setTooltip (undo.canUndo() ? tr (Text::undoTooltipWithAction).replace ("{name}", undo.getUndoDescription())
+                                          : tr (Text::undoTooltip));
+    redoButton.setTooltip (undo.canRedo() ? tr (Text::redoTooltipWithAction).replace ("{name}", undo.getRedoDescription())
+                                          : tr (Text::redoTooltip));
 }
 
 bool WaveSketchEditor::keyPressed (const juce::KeyPress& key)
@@ -265,7 +322,7 @@ bool WaveSketchEditor::keyPressed (const juce::KeyPress& key)
 //==============================================================================
 void WaveSketchEditor::openWaveformFile()
 {
-    fileChooser = std::make_unique<juce::FileChooser> ("Ouvrir une waveform", getWaveformFolder(),
+    fileChooser = std::make_unique<juce::FileChooser> (tr (Text::dialogOpenTitle), getWaveformFolder(),
                                                        juce::String ("*") + kWaveformFileExtension);
 
     fileChooser->launchAsync (juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectFiles,
@@ -276,12 +333,12 @@ void WaveSketchEditor::openWaveformFile()
             return;
 
         rememberWaveformFolder (file);
-        juce::String error;
+        auto error = FileError::none;
 
         if (const auto state = loadWaveformFile (file, error))
-            audioProcessor.applyWaveformChange (*state, "Ouvrir " + file.getFileNameWithoutExtension());
+            audioProcessor.applyWaveformChange (*state, tr (Text::actionOpenFile).replace ("{name}", file.getFileNameWithoutExtension()));
         else
-            showError (error);
+            showError (tr (error == FileError::notXml ? Text::errorNotXml : Text::errorInvalidWaveform));
     });
 }
 
@@ -290,7 +347,8 @@ void WaveSketchEditor::saveWaveformFile()
     const auto folder = getWaveformFolder();
     folder.createDirectory();
 
-    fileChooser = std::make_unique<juce::FileChooser> ("Enregistrer la waveform", folder.getChildFile (juce::String ("waveform") + kWaveformFileExtension),
+    fileChooser = std::make_unique<juce::FileChooser> (tr (Text::dialogSaveTitle),
+                                                       folder.getChildFile (juce::String ("waveform") + kWaveformFileExtension),
                                                        juce::String ("*") + kWaveformFileExtension);
 
     fileChooser->launchAsync (juce::FileBrowserComponent::saveMode | juce::FileBrowserComponent::canSelectFiles
@@ -306,8 +364,8 @@ void WaveSketchEditor::saveWaveformFile()
 
         rememberWaveformFolder (file);
 
-        if (const auto result = wavesketch::saveWaveformFile (audioProcessor.getWaveformState(), file); result.failed())
-            showError (result.getErrorMessage());
+        if (wavesketch::saveWaveformFile (audioProcessor.getWaveformState(), file) != FileError::none)
+            showError (tr (Text::errorCannotWrite).replace ("{file}", file.getFullPathName()));
     });
 }
 
@@ -328,17 +386,17 @@ void WaveSketchEditor::paint (juce::Graphics& g)
     g.fillAll (theme::background);
 
     // Titre et version
-    auto title = headerArea.withWidth (220);
+    auto title = headerArea.withWidth (200);
     g.setColour (theme::text);
     g.setFont (juce::FontOptions (22.0f, juce::Font::bold));
     g.drawText ("WaveSketch", title.removeFromTop (title.getHeight() * 3 / 5), juce::Justification::bottomLeft);
     g.setColour (theme::textDim);
     g.setFont (juce::FontOptions (11.5f));
-    g.drawText (juce::String ("v") + JucePlugin_VersionString + juce::String::fromUTF8 (" · synthé à waveform dessinée"),
+    g.drawText (juce::String ("v") + JucePlugin_VersionString + juce::String::fromUTF8 (" · ") + tr (Text::appSubtitle),
                 title, juce::Justification::topLeft);
 
     // Panneaux des réglages, avec leur titre
-    for (auto [panel, name] : { std::pair { envelopePanel, "ENVELOPPE" }, std::pair { outputPanel, "SORTIE" } })
+    for (auto [panel, name] : { std::pair { envelopePanel, Text::panelEnvelope }, std::pair { outputPanel, Text::panelOutput } })
     {
         if (panel.isEmpty())
             continue;
@@ -350,7 +408,7 @@ void WaveSketchEditor::paint (juce::Graphics& g)
 
         g.setColour (theme::textDim);
         g.setFont (juce::FontOptions (11.0f, juce::Font::bold));
-        g.drawText (name, panel.reduced (12, 6).removeFromTop (14), juce::Justification::topLeft);
+        g.drawText (tr (name), panel.reduced (12, 6).removeFromTop (14), juce::Justification::topLeft);
     }
 }
 
@@ -373,14 +431,18 @@ void WaveSketchEditor::resized()
 
     auto area = getLocalBounds().reduced (14, 10);
 
-    // En-tête : titre à gauche ; presets, fichiers et annuler/rétablir à droite
+    // En-tête : titre et langue à gauche ; presets, fichiers et annuler/rétablir à droite
     headerArea = area.removeFromTop (46);
     auto header = headerArea.reduced (0, 7);
-    layoutButtonRow (header, { &undoButton, &redoButton }, 84, false);
+    header.removeFromLeft (205); // titre
+    layoutButtonRow (header, { &frenchButton, &englishButton }, 38, true);
+    header.removeFromLeft (12);
+
+    layoutButtonRow (header, { &undoButton, &redoButton }, 76, false);
     header.removeFromRight (12);
-    layoutButtonRow (header, { &openButton, &saveButton }, 104, false);
+    layoutButtonRow (header, { &openButton, &saveButton }, 98, false);
     header.removeFromRight (8);
-    presetBox.setBounds (header.removeFromRight (juce::jlimit (120, 200, header.getWidth() - 230)));
+    presetBox.setBounds (header.removeFromRight (juce::jmin (220, header.getWidth())));
 
     // Barre d'outils : mode, formes de base, transformations
     area.removeFromTop (6);
