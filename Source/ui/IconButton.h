@@ -15,8 +15,11 @@ public:
     {
         pencil, // mode main levée
         points, // mode points
-        moon,   // passer au thème sombre
-        paper   // passer au thème papier
+        moon,     // passer au thème sombre
+        paper,    // passer au thème papier
+        settings, // réglages audio / MIDI (version autonome)
+        minimise, // réduire la fenêtre (version autonome)
+        close     // fermer (version autonome)
     };
 
     explicit IconButton (const juce::String& name) : juce::Button (name) {}

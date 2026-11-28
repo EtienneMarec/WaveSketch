@@ -63,6 +63,40 @@ namespace
         p.lineTo (0.58f, 0.63f);
         return p;
     }
+
+    juce::Path settingsIcon()
+    {
+        // Trois curseurs de table de mixage
+        juce::Path p;
+        const float knobs[] = { 0.58f, 0.36f, 0.50f };
+        for (int i = 0; i < 3; ++i)
+        {
+            const float x = 0.32f + 0.18f * static_cast<float> (i);
+            p.startNewSubPath (x, 0.24f);
+            p.lineTo (x, 0.76f);
+            p.startNewSubPath (x - 0.07f, knobs[i]);
+            p.lineTo (x + 0.07f, knobs[i]);
+        }
+        return p;
+    }
+
+    juce::Path minimiseIcon()
+    {
+        juce::Path p;
+        p.startNewSubPath (0.30f, 0.62f);
+        p.lineTo (0.70f, 0.62f);
+        return p;
+    }
+
+    juce::Path closeIcon()
+    {
+        juce::Path p;
+        p.startNewSubPath (0.33f, 0.33f);
+        p.lineTo (0.67f, 0.67f);
+        p.startNewSubPath (0.67f, 0.33f);
+        p.lineTo (0.33f, 0.67f);
+        return p;
+    }
 }
 
 void IconButton::paintButton (juce::Graphics& g, bool isMouseOver, bool isButtonDown)
@@ -77,7 +111,10 @@ void IconButton::paintButton (juce::Graphics& g, bool isMouseOver, bool isButton
         case Icon::pencil: shape = pencilIcon(); break;
         case Icon::points: shape = pointsCurveIcon(); break;
         case Icon::moon:   shape = moonIcon(); break;
-        case Icon::paper:  shape = paperIcon(); break;
+        case Icon::paper:    shape = paperIcon(); break;
+        case Icon::settings: shape = settingsIcon(); break;
+        case Icon::minimise: shape = minimiseIcon(); break;
+        case Icon::close:    shape = closeIcon(); break;
     }
 
     shape.applyTransform (juce::AffineTransform::scale (circle.getWidth(), circle.getHeight())

@@ -130,6 +130,12 @@ full rescan).
 | Type a value | Click the value shown under the knob, type it (`250 ms`, `1.5 s`, `-12`) and press Enter |
 | Saved waveforms | `Documents\WaveSketch\*.wavesketch` by default |
 
+**Standalone app (`WaveSketch.exe`).** Only the sheet of paper is shown, in a borderless window.
+Drag the paper itself to move it. The three round buttons at the top of the sheet open the
+**audio / MIDI settings** (sound card, MIDI keyboard), **minimise** and **close** the app; the
+three strokes in the bottom-right corner resize it. Inside a DAW the host's own window frame is
+kept (a plugin cannot remove it), and the area around the sheet is black.
+
 ## 6. Verify
 
 - **Automated tests**: run by `build.bat` (wavetable, interpolation, mipmaps and measured aliasing,
@@ -160,6 +166,7 @@ The version number is set in `CMakeLists.txt` (`project(WaveSketch VERSION ...)`
 Source/
   PluginProcessor.*   plugin core: processBlock, parameters, state saving, undo
   PluginEditor.*      main window (buttons, knobs, virtual keyboard)
+  StandaloneApp.cpp   standalone app with a borderless window showing only the sheet
   Parameters.*        automatable parameters (IDs must never be renamed)
   dsp/                audio engine (no allocation and no locks on the audio thread)
     Wavetable.*         FFT band-limited tables, DC removal, normalisation, interpolation

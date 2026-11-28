@@ -76,6 +76,7 @@ public:
     juce::Font getPopupMenuFont() override;
 
     void drawTooltip (juce::Graphics&, const juce::String& text, int width, int height) override;
+    void drawCornerResizer (juce::Graphics&, int width, int height, bool isMouseOver, bool isMouseDragging) override;
     juce::Label* createSliderTextBox (juce::Slider&) override;
 
 private:

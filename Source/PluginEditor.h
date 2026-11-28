@@ -19,6 +19,18 @@ public:
     void paintOverChildren (juce::Graphics&) override;
     void resized() override;
     bool keyPressed (const juce::KeyPress&) override;
+    bool hitTest (int x, int y) override;
+
+    // Version autonome : fenêtre sans bord où seule la feuille apparaît. L'extérieur de la feuille
+    // devient transparent, et la feuille porte ses propres boutons (réglages, réduire, fermer)
+    // ainsi qu'un coin pour la redimensionner. Appelé par l'application autonome (StandaloneApp.cpp).
+    struct WindowControls
+    {
+        std::function<void()> showAudioSettings, minimise, close;
+    };
+
+    void enableBorderlessWindow (WindowControls);
+    bool isBorderlessWindow() const noexcept { return borderless; }
 
     // La fenêtre a exactement les proportions de la feuille du croquis (largeur / hauteur ≈ 1,128).
     static constexpr int kMinWidth = 900, kMinHeight = 798;
@@ -68,8 +80,17 @@ private:
     Knob attackKnob, decayKnob, sustainKnob, releaseKnob, gainKnob, bendKnob;
     wavesketch::SketchKeyboard keyboard;
 
+    // Fenêtre sans bord (version autonome uniquement)
+    bool borderless = false;
+    WindowControls windowControls;
+    wavesketch::IconButton settingsButton { "window-settings" };
+    wavesketch::IconButton minimiseButton { "window-minimise" };
+    wavesketch::IconButton closeButton { "window-close" };
+    std::unique_ptr<juce::ResizableCornerComponent> sheetResizer;
+
     // Zones calculées dans resized() et décorées dans paint()
     juce::Rectangle<int> titleArea, waveformLabelArea, envelopePanel, outputPanel;
+    juce::Path sheetPath; // contour de la feuille à la taille actuelle
 
     std::unique_ptr<juce::FileChooser> fileChooser;
 

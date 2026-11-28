@@ -241,6 +241,9 @@ void WaveSketchEditor::applyLanguage()
     setText (invertButton,   Text::invert,        Text::invertTooltip);
     setText (resetButton,    Text::reset,         Text::resetTooltip);
     bendKnob.slider.setTooltip (tr (Text::bendTooltip));
+    settingsButton.setTooltip (tr (Text::windowSettings));
+    minimiseButton.setTooltip (tr (Text::windowMinimise));
+    closeButton.setTooltip (tr (Text::windowClose));
     themeButton.setTooltip (tr (settings->getTheme() == theme::ThemeId::paper ? Text::themeTooltipToDark : Text::themeTooltipToPaper));
 
     presetBox.clear (juce::dontSendNotification);
@@ -440,10 +443,15 @@ void WaveSketchEditor::paint (juce::Graphics& g)
 
     if (p.handDrawn)
     {
-        // La feuille déchirée de la photo, à l'identique, sur le noir du fond de la photo ;
+        // La feuille déchirée de la photo, à l'identique, sur le noir du fond de la photo (dans un
+        // logiciel de musique) ou sur rien du tout (fenêtre sans bord de la version autonome) ;
         // puis le grand cadre au feutre du croquis autour de l'interface.
-        g.fillAll (juce::Colours::black);
-        const auto paper = sheet::outline (getLocalBounds().toFloat());
+        const auto& paper = sheetPath;
+
+        if (borderless)
+            juce::DropShadow (juce::Colours::black.withAlpha (0.35f), 10, { 2, 4 }).drawForPath (g, paper);
+        else
+            g.fillAll (juce::Colours::black);
 
         g.setColour (p.background);
         g.fillPath (paper);
@@ -519,16 +527,83 @@ void WaveSketchEditor::layoutKnobGroup (juce::Rectangle<int> area, std::initiali
 juce::Rectangle<int> WaveSketchEditor::getContentArea() const
 {
     // Thème papier : à l'intérieur de la feuille (plus grand rectangle qu'elle contient), en laissant
-    // la place au cadre au feutre. Thème sombre : toute la fenêtre.
+    // la place au cadre au feutre. Thème sombre : toute la fenêtre (moins une bande pour les boutons
+    // de fenêtre dans la version autonome sans bord).
     if (lookAndFeel.getPalette().handDrawn)
         return sheet::innerRect (getLocalBounds().toFloat()).reduced (22.0f).toNearestInt();
 
-    return getLocalBounds().reduced (24, 20);
+    return getLocalBounds().reduced (24, 20).withTrimmedTop (borderless ? 30 : 0);
+}
+
+bool WaveSketchEditor::hitTest (int x, int y)
+{
+    // Fenêtre sans bord en thème papier : seule la feuille réagit à la souris. Un clic à côté
+    // traverse la fenêtre et atteint ce qui se trouve derrière, comme si elle n'existait pas.
+    if (borderless && lookAndFeel.getPalette().handDrawn)
+        return sheetPath.contains (static_cast<float> (x), static_cast<float> (y));
+
+    return true;
+}
+
+void WaveSketchEditor::enableBorderlessWindow (WindowControls controls)
+{
+    borderless = true;
+    windowControls = std::move (controls);
+    setOpaque (false);
+
+    settingsButton.setIcon (IconButton::Icon::settings);
+    minimiseButton.setIcon (IconButton::Icon::minimise);
+    closeButton.setIcon (IconButton::Icon::close);
+    addButton (settingsButton, [this] { if (windowControls.showAudioSettings) windowControls.showAudioSettings(); });
+    addButton (minimiseButton, [this] { if (windowControls.minimise) windowControls.minimise(); });
+    addButton (closeButton,    [this] { if (windowControls.close) windowControls.close(); });
+
+    // Coin de redimensionnement dessiné sur la feuille (celui de JUCE tomberait hors du papier).
+    setResizable (true, false);
+    getConstrainer()->setFixedAspectRatio (sheet::kSheetAspectRatio);
+    sheetResizer = std::make_unique<juce::ResizableCornerComponent> (this, getConstrainer());
+    addAndMakeVisible (*sheetResizer);
+
+    // Le papier lui-même sert de poignée pour déplacer la fenêtre.
+    setMouseCursor (juce::MouseCursor::DraggingHandCursor);
+
+    applyLanguage();
+    resized();
+    repaint();
 }
 
 void WaveSketchEditor::resized()
 {
     audioProcessor.setSavedEditorSize ({ getWidth(), getHeight() });
+    sheetPath = sheet::outline (getLocalBounds().toFloat());
+
+    if (borderless)
+    {
+        const bool paper = lookAndFeel.getPalette().handDrawn;
+        const auto bounds = getLocalBounds().toFloat();
+        const int size = paper ? juce::jlimit (30, 42, getHeight() / 26) : 28;
+        int index = 0;
+
+        for (auto* b : { &settingsButton, &minimiseButton, &closeButton })
+        {
+            if (paper)
+            {
+                // Dans la partie vide en haut de la feuille, au-dessus du cadre.
+                const juce::Point<float> centre { bounds.getWidth() * (0.44f + 0.065f * static_cast<float> (index)),
+                                                  bounds.getHeight() * 0.11f };
+                b->setBounds (juce::Rectangle<int> (size, size).withCentre (centre.toInt()));
+            }
+            else
+            {
+                b->setBounds (getWidth() - 24 - (3 - index) * (size + 6), 8, size, size);
+            }
+            ++index;
+        }
+
+        const auto frame = getContentArea().expanded (11);
+        sheetResizer->setBounds (paper ? juce::Rectangle<int> (frame.getRight() - 4, frame.getBottom() - 4, 16, 16)
+                                       : getLocalBounds().removeFromBottom (16).removeFromRight (16));
+    }
 
     auto area = getContentArea();
     const int contentHeight = area.getHeight();

@@ -82,6 +82,11 @@ namespace
         { Text::actionMovePoint,       "Déplacer un point",           "Move a point" },
         { Text::actionDeletePoint,     "Supprimer un point",          "Delete a point" },
 
+        { Text::windowSettings,        "Réglages audio et MIDI (carte son, clavier MIDI)",
+                                       "Audio and MIDI settings (sound card, MIDI keyboard)" },
+        { Text::windowMinimise,        "Réduire la fenêtre",          "Minimise the window" },
+        { Text::windowClose,           "Fermer WaveSketch",           "Close WaveSketch" },
+
         { Text::dialogOpenTitle,       "Ouvrir une waveform",         "Open a waveform" },
         { Text::dialogSaveTitle,       "Enregistrer la waveform",     "Save the waveform" },
         { Text::errorNotXml,           "Ce fichier n'est pas un fichier XML lisible.",

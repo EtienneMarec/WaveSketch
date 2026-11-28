@@ -69,6 +69,11 @@ set(WAVESKETCH_SOURCES
 
 target_sources(WaveSketch PRIVATE ${WAVESKETCH_SOURCES})
 
+# Version autonome : notre propre application (fenêtre sans bord, seule la feuille est visible)
+# à la place de celle fournie par JUCE.
+target_sources(WaveSketch PRIVATE Source/StandaloneApp.cpp)
+target_compile_definitions(WaveSketch PUBLIC JUCE_USE_CUSTOM_PLUGIN_STANDALONE_APP=1)
+
 # Ressources intégrées dans le plugin (aucun fichier à installer à côté) : la police manuscrite.
 juce_add_binary_data(WaveSketchData
     HEADER_NAME BinaryData.h

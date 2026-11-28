@@ -44,6 +44,8 @@ enum class Text
     actionPointsMode, actionFreehandMode,
     actionDraw, actionAddPoint, actionMovePoint, actionDeletePoint,
 
+    windowSettings, windowMinimise, windowClose,
+
     dialogOpenTitle, dialogSaveTitle,
     errorNotXml, errorInvalidWaveform, errorCannotWrite,
 

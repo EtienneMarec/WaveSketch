@@ -380,6 +380,27 @@ void LookAndFeel::drawTooltip (juce::Graphics& g, const juce::String& text, int 
     g.drawFittedText (text, bounds.reduced (6.0f, 3.0f).toNearestInt(), juce::Justification::centredLeft, 4);
 }
 
+void LookAndFeel::drawCornerResizer (juce::Graphics& g, int width, int height, bool isMouseOver, bool isMouseDragging)
+{
+    if (! palette->handDrawn)
+    {
+        juce::LookAndFeel_V4::drawCornerResizer (g, width, height, isMouseOver, isMouseDragging);
+        return;
+    }
+
+    // Trois petits traits en diagonale, au feutre.
+    const float w = static_cast<float> (width), h = static_cast<float> (height);
+    g.setColour (palette->ink.withAlpha (isMouseOver || isMouseDragging ? 1.0f : 0.6f));
+
+    for (int i = 0; i < 3; ++i)
+    {
+        const float offset = 0.25f + 0.25f * static_cast<float> (i);
+        sketch::stroke (g, sketch::line ({ w * offset, h - 1.0f }, { w - 1.0f, h * offset },
+                                         sketch::seedFrom ("resizer") + static_cast<juce::uint32> (i), 0.4f, 0.0f),
+                        1.6f);
+    }
+}
+
 juce::Label* LookAndFeel::createSliderTextBox (juce::Slider& slider)
 {
     auto* label = juce::LookAndFeel_V4::createSliderTextBox (slider);

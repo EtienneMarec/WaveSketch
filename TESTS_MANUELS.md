@@ -141,8 +141,14 @@ Pour chaque échelle : *Paramètres Windows → Système → Écran → Échelle
 
 ## 13. Version Standalone
 
-- [ ] `build\WaveSketch_artefacts\Release\Standalone\WaveSketch.exe` démarre, *Options* permet de choisir la sortie audio et l'entrée MIDI.
-- [ ] Fermer puis relancer : le dernier dessin est retrouvé.
+- [ ] `build\WaveSketch_artefacts\Release\Standalone\WaveSketch.exe` démarre : **seule la feuille** apparaît, sans barre de titre ni bord, avec une légère ombre.
+- [ ] Glisser le papier (à côté des boutons, ou dans la grande pointe à gauche) déplace la fenêtre ; un clic à côté de la feuille atteint ce qui est derrière.
+- [ ] Bouton **réglages** (curseurs, en haut de la feuille) : choisir la sortie audio et le clavier MIDI ; le son fonctionne.
+- [ ] Bouton **réduire** : la fenêtre se range dans la barre des tâches ; un clic sur l'icône la ramène.
+- [ ] Bouton **fermer** et **Alt+F4** : l'application se ferme normalement.
+- [ ] Coin de redimensionnement (trois traits en bas à droite de la feuille) : la feuille s'agrandit sans se déformer.
+- [ ] En thème sombre : fenêtre rectangulaire sans bord, boutons en haut à droite.
+- [ ] Fermer puis relancer : le dernier dessin, la taille et la position de la fenêtre sont retrouvés.
 
 ## 14. Distribution sur un autre PC
 
