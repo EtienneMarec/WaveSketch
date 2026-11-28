@@ -1,7 +1,8 @@
 #pragma once
 
 #include "PluginProcessor.h"
-#include "i18n/Strings.h"
+#include "ui/Theme.h"
+#include "ui/UiSettings.h"
 
 // Grande zone de dessin : affiche une période de la waveform et permet de la modifier à la souris.
 //  - Mode main levée : on dessine directement la courbe.
@@ -40,12 +41,12 @@ private:
     void movePoint (int index, juce::Point<float> position);
     void deletePoint (int index);
 
-    void paintGrid (juce::Graphics&, juce::Rectangle<float> area) const;
-    void paintCurve (juce::Graphics&, juce::Rectangle<float> area) const;
-    void paintPoints (juce::Graphics&) const;
+    void paintGrid (juce::Graphics&, juce::Rectangle<float> area, const wavesketch::theme::Palette&) const;
+    void paintCurve (juce::Graphics&, juce::Rectangle<float> area, const wavesketch::theme::Palette&) const;
+    void paintPoints (juce::Graphics&, const wavesketch::theme::Palette&) const;
 
     WaveSketchProcessor& audioProcessor;
-    juce::SharedResourcePointer<wavesketch::i18n::LanguageSettings> language;
+    juce::SharedResourcePointer<wavesketch::UiSettings> language;
     wavesketch::WaveformState state; // copie affichée (fait foi pendant un geste)
 
     bool gestureActive = false;

@@ -2,6 +2,7 @@
 
 #include "PluginProcessor.h"
 #include "i18n/Strings.h"
+#include "ui/UiSettings.h"
 
 using namespace wavesketch;
 using namespace wavesketch::i18n;
@@ -9,7 +10,7 @@ using namespace wavesketch::i18n;
 class LanguageTests final : public juce::UnitTest
 {
 public:
-    LanguageTests() : juce::UnitTest ("Langues (FR / EN)", "WaveSketch") {}
+    LanguageTests() : juce::UnitTest ("Langues (FR / EN) et themes", "WaveSketch") {}
 
     void runTest() override
     {
@@ -32,50 +33,67 @@ public:
         for (auto lang : { Language::french, Language::english })
             expect (translate (Text::errorCannotWrite, lang).contains ("{file}"));
 
-        beginTest ("Le choix de langue est memorise");
+        beginTest ("Langue et theme memorises ; theme papier par defaut");
         {
             const auto file = juce::File::createTempFile (".settings");
             {
-                LanguageSettings settings (file);
+                UiSettings settings (file);
+                expect (settings.getTheme() == theme::ThemeId::paper); // thème principal
                 settings.setLanguage (Language::french);
                 settings.setLanguage (Language::english);
+                settings.setTheme (theme::ThemeId::dark);
             }
             {
-                LanguageSettings reloaded (file);
+                UiSettings reloaded (file);
                 expect (reloaded.getLanguage() == Language::english);
+                expect (reloaded.getTheme() == theme::ThemeId::dark);
                 reloaded.setLanguage (Language::french);
+                reloaded.setTheme (theme::ThemeId::paper);
             }
             {
-                LanguageSettings reloaded (file);
+                UiSettings reloaded (file);
                 expect (reloaded.getLanguage() == Language::french);
-                reloaded.setLanguage (Language::english, false); // non enregistré
+                expect (reloaded.getTheme() == theme::ThemeId::paper);
+                reloaded.setLanguage (Language::english, false); // non enregistrés
+                reloaded.setTheme (theme::ThemeId::dark, false);
             }
-            LanguageSettings reloaded (file);
+            UiSettings reloaded (file);
             expect (reloaded.getLanguage() == Language::french);
+            expect (reloaded.getTheme() == theme::ThemeId::paper);
             file.deleteFile();
         }
 
-        beginTest ("L'interface s'ouvre dans les deux langues");
+        beginTest ("L'interface s'ouvre dans les deux langues et les deux themes");
         {
-            juce::SharedResourcePointer<LanguageSettings> shared;
-            const auto previous = shared->getLanguage();
+            juce::SharedResourcePointer<UiSettings> shared;
+            const auto previousLanguage = shared->getLanguage();
+            const auto previousTheme = shared->getTheme();
 
-            for (auto lang : { Language::french, Language::english })
-            {
-                shared->setLanguage (lang, false);
-                WaveSketchProcessor processor;
-                std::unique_ptr<juce::AudioProcessorEditor> editor (processor.createEditorAndMakeActive());
-                expect (editor != nullptr);
+            for (auto themeId : { theme::ThemeId::paper, theme::ThemeId::dark })
+                for (auto lang : { Language::french, Language::english })
+                {
+                    shared->setLanguage (lang, false);
+                    shared->setTheme (themeId, false);
+                    WaveSketchProcessor processor;
+                    std::unique_ptr<juce::AudioProcessorEditor> editor (processor.createEditorAndMakeActive());
+                    expect (editor != nullptr);
 
-                // Le bouton "Annuler" / "Undo" porte bien le texte de la langue choisie.
-                bool found = false;
-                for (auto* child : editor->getChildren())
-                    if (auto* button = dynamic_cast<juce::TextButton*> (child))
-                        found = found || button->getButtonText() == translate (Text::undo, lang);
-                expect (found);
-            }
+                    // Le bouton "Annuler" / "Undo" porte bien le texte de la langue choisie.
+                    bool found = false;
+                    for (auto* child : editor->getChildren())
+                        if (auto* button = dynamic_cast<juce::TextButton*> (child))
+                            found = found || button->getButtonText() == translate (Text::undo, lang);
+                    expect (found);
 
-            shared->setLanguage (previous, false);
+                    expect (theme::paletteOf (*editor).id == themeId);
+
+                    // Rendu complet de la fenêtre (vérifie qu'aucun tracé ne plante).
+                    const auto image = editor->createComponentSnapshot (editor->getLocalBounds());
+                    expect (image.isValid());
+                }
+
+            shared->setLanguage (previousLanguage, false);
+            shared->setTheme (previousTheme, false);
         }
     }
 };

@@ -61,9 +61,19 @@ set(WAVESKETCH_SOURCES
     Source/PluginProcessor.cpp
     Source/PluginEditor.cpp
     Source/ui/Theme.cpp
+    Source/ui/Sketch.cpp
+    Source/ui/IconButton.cpp
+    Source/ui/UiSettings.cpp
+    Source/ui/UiResources.cpp
     Source/ui/WaveformEditor.cpp)
 
 target_sources(WaveSketch PRIVATE ${WAVESKETCH_SOURCES})
+
+# Ressources intégrées dans le plugin (aucun fichier à installer à côté) : la police manuscrite.
+juce_add_binary_data(WaveSketchData
+    HEADER_NAME BinaryData.h
+    NAMESPACE   BinaryData
+    SOURCES     Resources/fonts/WaveSketchHand-Regular.ttf)
 
 target_include_directories(WaveSketch PRIVATE Source)
 
@@ -78,6 +88,7 @@ target_compile_options(WaveSketch PRIVATE $<$<CXX_COMPILER_ID:MSVC>:/utf-8>)
 
 target_link_libraries(WaveSketch
     PRIVATE
+        WaveSketchData
         juce::juce_audio_utils
         juce::juce_dsp
     PUBLIC
@@ -115,6 +126,7 @@ target_compile_options(WaveSketchTests PRIVATE $<$<CXX_COMPILER_ID:MSVC>:/utf-8>
 
 target_link_libraries(WaveSketchTests
     PRIVATE
+        WaveSketchData
         juce::juce_audio_utils
         juce::juce_dsp
         juce::juce_recommended_config_flags

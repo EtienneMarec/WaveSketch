@@ -4,7 +4,11 @@ A **VST3** synthesizer for Windows (64-bit) whose sound comes from a waveform **
 Designed for Ableton Live, usable in any VST3-compatible host, and also shipped as a standalone app
 so you can try it without a DAW.
 
-![WaveSketch user interface](docs/capture.png)
+![WaveSketch user interface (paper theme)](docs/capture.png)
+
+The main **paper theme** reproduces the original paper sketch of the plugin: the exact outline of the
+torn sheet (traced from the photo), felt-pen strokes and a hand-drawn font. A **dark theme** is also
+available ([screenshot](docs/capture-sombre.png)).
 
 ## Features
 
@@ -20,10 +24,12 @@ so you can try it without a DAW.
   and level **normalisation**, without changing the drawing shown on screen.
 - Editing the waveform while a note is playing causes **no clicks and no crashes** (20 ms crossfade).
 - Everything is **saved in the Ableton project** (waveform, points, settings, window size).
-- Dark, **resizable**, fully vector-based UI (stays sharp at 125 % and 150 % display scaling).
-- **English or French** interface: switch with the **FR / EN** buttons in the header. The choice is
-  remembered for all instances (`%APPDATA%\WaveSketch\WaveSketch.settings`); on first launch the
-  plugin follows the Windows language.
+- **Resizable**, fully vector-based UI (stays sharp at 125 % and 150 % display scaling); the window
+  keeps the proportions of the sheet of paper.
+- **Two themes**: hand-drawn paper (default) or dark, switched with the round **moon / sheet** button.
+- **English or French** interface: switch with the **FR / EN** buttons in the header.
+- Language and theme are remembered for all instances (`%APPDATA%\WaveSketch\WaveSketch.settings`);
+  on first launch the plugin follows the Windows language.
 
 > Note: the manual test checklist and the installation guide are in French.
 
@@ -116,8 +122,9 @@ full rescan).
 | Action | How |
 |---|---|
 | Change the language | **FR** / **EN** buttons next to the title |
-| Draw | **Freehand** mode, click and drag in the central area |
-| Points mode | **Points** button · click = add · drag = move · right-click or double-click = delete |
+| Change the theme | Round **moon** button (paper → dark) or **sheet** button (dark → paper) |
+| Draw | Freehand mode (circled **pencil** in the top-right corner), click and drag in the drawing area |
+| Points mode | Click the circled pencil to switch · click = add · drag = move · right-click or double-click = delete |
 | Undo / redo | **Ctrl+Z** / **Ctrl+Y** (or Ctrl+Shift+Z), or the buttons in the top-right corner |
 | Reset a knob to its default value | Double-click the knob |
 | Type a value | Click the value shown under the knob, type it (`250 ms`, `1.5 s`, `-12`) and press Enter |
@@ -163,7 +170,9 @@ Source/
     WaveformOps.*, WaveShapes.*  strokes, smoothing, inversion, basic shapes
   model/              waveform state (mode, curve, points), serialisation, presets
   i18n/               French / English UI texts and the saved language setting
-  ui/                 drawing area and visual theme
+  ui/                 drawing area, themes, hand-drawn strokes (Sketch), sheet outline, icons, keyboard
+Resources/fonts/      hand-drawn font embedded in the plugin
+scripts/              PaperOutline.cs: traces the sheet outline from the sketch photo
 Tests/                automated tests (+ screenshot tool)
 packaging/            files added to the distribution archive
 ```

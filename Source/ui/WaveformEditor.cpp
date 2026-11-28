@@ -1,4 +1,5 @@
 #include "WaveformEditor.h"
+#include "Sketch.h"
 #include "Theme.h"
 #include "dsp/WaveformOps.h"
 
@@ -6,14 +7,8 @@ using namespace wavesketch;
 
 namespace
 {
-    const juce::Colour panelColour = theme::panel;
-    const juce::Colour gridColour (0xff252932);
-    const juce::Colour gridStrongColour (0xff30353f);
-    const juce::Colour zeroLineColour (0xff5a6070);
-    const juce::Colour waveColour = theme::accent;
-    const juce::Colour pointColour = theme::points;
-
-    constexpr float kPadding = 14.0f;
+    constexpr float kPaddingX = 30.0f; // place pour les repères « 0 » et « T » à gauche et à droite
+    constexpr float kPaddingY = 16.0f;
     constexpr float kPointRadius = 5.5f;
     constexpr float kPointHitRadius = 10.0f;
     constexpr float kMinPointGap = 1.0f / kTableSize;
@@ -45,7 +40,7 @@ void WaveformEditor::changeListenerCallback (juce::ChangeBroadcaster*)
 //==============================================================================
 juce::Rectangle<float> WaveformEditor::getPlotArea() const
 {
-    return getLocalBounds().toFloat().reduced (kPadding);
+    return getLocalBounds().toFloat().reduced (kPaddingX, kPaddingY);
 }
 
 float WaveformEditor::xToIndex (float x) const
@@ -262,35 +257,55 @@ void WaveformEditor::deletePoint (int index)
 //==============================================================================
 void WaveformEditor::paint (juce::Graphics& g)
 {
+    const auto& p = theme::paletteOf (*this);
     const auto bounds = getLocalBounds().toFloat();
-    g.setColour (panelColour);
-    g.fillRoundedRectangle (bounds, 8.0f);
-
-    g.setColour (theme::outline);
-    g.drawRoundedRectangle (bounds.reduced (0.5f), 8.0f, 1.0f);
-
     const auto area = getPlotArea();
-    paintGrid (g, area);
-    paintCurve (g, area);
+
+    if (! p.handDrawn)
+    {
+        g.setColour (p.panel);
+        g.fillRoundedRectangle (bounds, 8.0f);
+        g.setColour (p.outline);
+        g.drawRoundedRectangle (bounds.reduced (0.5f), 8.0f, 1.0f);
+    }
+
+    paintGrid (g, area, p);
+    paintCurve (g, area, p);
 
     if (state.mode == EditMode::points)
-        paintPoints (g);
+        paintPoints (g, p);
+
+    if (p.handDrawn)
+    {
+        // Le cadre du croquis : un carré au feutre épais, dont les coins se croisent.
+        g.setColour (p.ink);
+        sketch::stroke (g, sketch::rectangle (area.expanded (3.0f), sketch::seedFrom ("waveform-frame"), 1.6f, 6.0f), 2.8f);
+    }
+
+    // Repères « 0 » (ligne du zéro, à gauche) et « T » (fin de la période, à droite).
+    g.setColour (p.handDrawn ? p.ink : p.textDim);
+    g.setFont (theme::titleFont (p, 15.0f));
+    g.drawText ("0", juce::Rectangle<float> (0.0f, area.getCentreY() - 12.0f, area.getX() - 6.0f, 24.0f),
+                juce::Justification::centredRight);
+    g.drawText ("T", juce::Rectangle<float> (area.getRight() + 6.0f, area.getCentreY() - 30.0f,
+                                             bounds.getRight() - area.getRight() - 6.0f, 24.0f),
+                juce::Justification::centredLeft);
 
     // Aide discrète en haut à gauche, rappelant les gestes du mode actuel.
     const auto hint = language->tr (state.mode == EditMode::points ? i18n::Text::hintPoints : i18n::Text::hintFreehand);
-    const juce::Font hintFont (juce::FontOptions (12.5f));
+    const auto hintFont = p.handDrawn ? theme::handFont (13.0f) : theme::uiFont (12.5f);
     const float hintWidth = juce::GlyphArrangement::getStringWidth (hintFont, hint) + 14.0f;
     const auto hintArea = juce::Rectangle<float> (area.getX() + 6.0f, area.getY() + 6.0f,
-                                                  juce::jmin (hintWidth, area.getWidth() - 12.0f), 20.0f);
+                                                  juce::jmin (hintWidth, area.getWidth() - 12.0f), p.handDrawn ? 24.0f : 20.0f);
 
-    g.setColour (panelColour.withAlpha (0.85f)); // fond discret : la courbe ne gêne pas la lecture
+    g.setColour ((p.handDrawn ? p.background : p.panel).withAlpha (0.85f)); // la courbe ne gêne pas la lecture
     g.fillRoundedRectangle (hintArea, 4.0f);
-    g.setColour (theme::textDim);
+    g.setColour (p.textDim);
     g.setFont (hintFont);
     g.drawText (hint, hintArea.reduced (7.0f, 0.0f), juce::Justification::centredLeft, true);
 }
 
-void WaveformEditor::paintGrid (juce::Graphics& g, juce::Rectangle<float> area) const
+void WaveformEditor::paintGrid (juce::Graphics& g, juce::Rectangle<float> area, const theme::Palette& p) const
 {
     const float midY = area.getCentreY();
     const float halfHeight = area.getHeight() * 0.5f;
@@ -298,22 +313,35 @@ void WaveformEditor::paintGrid (juce::Graphics& g, juce::Rectangle<float> area) 
     // 16 divisions horizontales (traits plus marqués aux quarts), repères à ±0,5 et ±1.
     for (int i = 0; i <= 16; ++i)
     {
-        g.setColour (i % 4 == 0 ? gridStrongColour : gridColour);
+        g.setColour (i % 4 == 0 ? p.gridStrong : p.grid);
         g.drawVerticalLine (juce::roundToInt (area.getX() + area.getWidth() * static_cast<float> (i) / 16.0f),
                             area.getY(), area.getBottom());
     }
 
     for (float level : { -1.0f, -0.5f, 0.5f, 1.0f })
     {
-        g.setColour (std::abs (level) == 1.0f ? gridStrongColour : gridColour);
+        g.setColour (std::abs (level) == 1.0f ? p.gridStrong : p.grid);
         g.drawHorizontalLine (juce::roundToInt (midY - level * halfHeight), area.getX(), area.getRight());
     }
 
-    g.setColour (zeroLineColour);
+    if (p.handDrawn)
+    {
+        // Ligne du zéro en pointillés, comme sur le croquis.
+        const auto zero = sketch::line ({ area.getX(), midY }, { area.getRight(), midY }, sketch::seedFrom ("zero-line"), 0.8f, 0.0f);
+        juce::Path dashed;
+        const float dashes[] = { 7.0f, 7.0f };
+        juce::PathStrokeType (1.8f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded)
+            .createDashedStroke (dashed, zero, dashes, 2);
+        g.setColour (p.zeroLine);
+        g.fillPath (dashed);
+        return;
+    }
+
+    g.setColour (p.zeroLine);
     g.drawHorizontalLine (juce::roundToInt (midY), area.getX(), area.getRight());
 }
 
-void WaveformEditor::paintCurve (juce::Graphics& g, juce::Rectangle<float> area) const
+void WaveformEditor::paintCurve (juce::Graphics& g, juce::Rectangle<float> area, const theme::Palette& p) const
 {
     const float midY = area.getCentreY();
     const float halfHeight = area.getHeight() * 0.5f;
@@ -366,24 +394,36 @@ void WaveformEditor::paintCurve (juce::Graphics& g, juce::Rectangle<float> area)
     fill.lineTo (area.getX(), midY);
     fill.closeSubPath();
 
-    g.setColour (waveColour.withAlpha (0.12f));
+    g.setColour (p.curve.withAlpha (p.handDrawn ? 0.08f : 0.12f));
     g.fillPath (fill);
 
-    g.setColour (state.mode == EditMode::points ? waveColour.withAlpha (0.85f) : waveColour);
-    g.strokePath (curve, juce::PathStrokeType (2.0f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
+    g.setColour (state.mode == EditMode::points ? p.curve.withAlpha (0.85f) : p.curve);
+    g.strokePath (curve, juce::PathStrokeType (p.handDrawn ? 2.6f : 2.0f, juce::PathStrokeType::curved,
+                                               juce::PathStrokeType::rounded));
 }
 
-void WaveformEditor::paintPoints (juce::Graphics& g) const
+void WaveformEditor::paintPoints (juce::Graphics& g, const theme::Palette& p) const
 {
     for (size_t i = 0; i < state.points.size(); ++i)
     {
         const auto centre = pointToScreen (state.points[i]);
         const bool highlighted = static_cast<int> (i) == hoveredPoint || static_cast<int> (i) == draggedPoint;
         const float r = highlighted ? kPointRadius + 2.0f : kPointRadius;
+        const auto disc = juce::Rectangle<float> (r * 2.0f, r * 2.0f).withCentre (centre);
 
-        g.setColour (panelColour);
-        g.fillEllipse (juce::Rectangle<float> (r * 2.0f + 3.0f, r * 2.0f + 3.0f).withCentre (centre));
-        g.setColour (highlighted ? pointColour.brighter (0.3f) : pointColour);
-        g.fillEllipse (juce::Rectangle<float> (r * 2.0f, r * 2.0f).withCentre (centre));
+        if (p.handDrawn)
+        {
+            // Petit rond au stylo rouge, rempli quand on le survole.
+            g.setColour (highlighted ? p.points.withAlpha (0.45f) : p.background);
+            g.fillEllipse (disc);
+            g.setColour (p.points);
+            sketch::stroke (g, sketch::ellipse (disc, static_cast<juce::uint32> (i) * 977u + 5u, 0.06f), 2.2f);
+            continue;
+        }
+
+        g.setColour (p.panel);
+        g.fillEllipse (disc.expanded (1.5f));
+        g.setColour (highlighted ? p.points.brighter (0.3f) : p.points);
+        g.fillEllipse (disc);
     }
 }

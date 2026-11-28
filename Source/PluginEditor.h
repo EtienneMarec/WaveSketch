@@ -2,8 +2,10 @@
 
 #include "PluginProcessor.h"
 #include "dsp/WaveShapes.h"
-#include "i18n/Strings.h"
+#include "ui/IconButton.h"
+#include "ui/SketchKeyboard.h"
 #include "ui/Theme.h"
+#include "ui/UiSettings.h"
 #include "ui/WaveformEditor.h"
 
 class WaveSketchEditor final : public juce::AudioProcessorEditor,
@@ -14,12 +16,14 @@ public:
     ~WaveSketchEditor() override;
 
     void paint (juce::Graphics&) override;
+    void paintOverChildren (juce::Graphics&) override;
     void resized() override;
     bool keyPressed (const juce::KeyPress&) override;
 
-    static constexpr int kMinWidth = 820, kMinHeight = 560;
-    static constexpr int kMaxWidth = 2400, kMaxHeight = 1600;
-    static constexpr int kDefaultWidth = 980, kDefaultHeight = 660;
+    // La fenêtre a exactement les proportions de la feuille du croquis (largeur / hauteur ≈ 1,128).
+    static constexpr int kMinWidth = 900, kMinHeight = 798;
+    static constexpr int kMaxWidth = 2200, kMaxHeight = 1950;
+    static constexpr int kDefaultWidth = 1080, kDefaultHeight = 957;
 
 private:
     // Un potentiomètre relié à un paramètre automatisable.
@@ -33,35 +37,39 @@ private:
     void changeListenerCallback (juce::ChangeBroadcaster*) override;
     void updateButtonStates();
     void applyLanguage(); // (ré)écrit tous les textes dans la langue choisie
-    juce::String tr (wavesketch::i18n::Text text) const { return language->tr (text); }
+    void applyTheme();    // applique le thème choisi (papier ou sombre)
+    juce::String tr (wavesketch::i18n::Text text) const { return settings->tr (text); }
 
     void addKnob (Knob&, const juce::String& paramId, const juce::String& name);
     void addButton (juce::Button&, std::function<void()> onClick);
     void applyToWaveform (const juce::String& actionName,
                           const std::function<void (wavesketch::WaveformState&)>& operation);
-    void setMode (wavesketch::EditMode);
+    void toggleMode();
     void openWaveformFile();
     void saveWaveformFile();
     void showError (const juce::String& message);
     void layoutKnobGroup (juce::Rectangle<int> area, std::initializer_list<Knob*> knobs);
+    void paintPanel (juce::Graphics&, juce::Rectangle<int> panel, wavesketch::i18n::Text title) const;
+    juce::Rectangle<int> getContentArea() const; // zone où se place l'interface (dans la feuille)
 
     WaveSketchProcessor& audioProcessor;
-    juce::SharedResourcePointer<wavesketch::i18n::LanguageSettings> language;
-    wavesketch::theme::LookAndFeel lookAndFeel;
+    juce::SharedResourcePointer<wavesketch::UiSettings> settings;
+    wavesketch::theme::LookAndFeel lookAndFeel { settings->getTheme() };
     juce::TooltipWindow tooltipWindow { this, 600 };
 
     juce::TextButton frenchButton, englishButton;
-    juce::TextButton freehandModeButton, pointsModeButton;
+    wavesketch::IconButton themeButton { "theme" };
+    wavesketch::IconButton modeButton { "mode" }; // le crayon entouré du croquis
     juce::ComboBox presetBox;
     juce::TextButton openButton, saveButton, undoButton, redoButton;
     juce::TextButton sineButton, triangleButton, sawButton, squareButton;
     juce::TextButton smoothButton, invertButton, resetButton;
     WaveformEditor waveformEditor { audioProcessor };
     Knob attackKnob, decayKnob, sustainKnob, releaseKnob, gainKnob, bendKnob;
-    juce::MidiKeyboardComponent keyboard;
+    wavesketch::SketchKeyboard keyboard;
 
     // Zones calculées dans resized() et décorées dans paint()
-    juce::Rectangle<int> headerArea, envelopePanel, outputPanel;
+    juce::Rectangle<int> titleArea, waveformLabelArea, envelopePanel, outputPanel;
 
     std::unique_ptr<juce::FileChooser> fileChooser;
 

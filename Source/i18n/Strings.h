@@ -1,7 +1,6 @@
 #pragma once
 
-#include <juce_data_structures/juce_data_structures.h>
-#include <juce_events/juce_events.h>
+#include <juce_core/juce_core.h>
 
 // Traduction de l'interface : français et anglais.
 // Les noms des paramètres automatisables (Attack, Volume...) restent identiques dans les deux
@@ -19,9 +18,12 @@ enum class Text
 {
     appSubtitle,
     languageTooltip,
+    themeTooltipToPaper, themeTooltipToDark,
 
     modeFreehand, modeFreehandTooltip,
     modePoints, modePointsTooltip,
+    modeSwitchToPoints, modeSwitchToFreehand,
+    labelWaveform,
 
     presets, presetsTooltip,
     open, openTooltip,
@@ -54,30 +56,5 @@ juce::String translate (Text, Language);
 
 // Langue par défaut : celle de Windows si c'est le français, sinon l'anglais.
 Language getSystemLanguage();
-
-// Langue choisie par l'utilisateur, commune à toutes les instances du plugin et mémorisée
-// d'une session à l'autre (fichier %APPDATA%\WaveSketch\WaveSketch.settings).
-// À utiliser via juce::SharedResourcePointer<LanguageSettings>, depuis le message thread.
-class LanguageSettings final : public juce::ChangeBroadcaster
-{
-public:
-    LanguageSettings();                                  // fichier de réglages standard
-    explicit LanguageSettings (const juce::File& settingsFile); // fichier précis (tests)
-
-    Language getLanguage() const noexcept { return language; }
-
-    // persist = false : change la langue sans l'écrire sur le disque (captures d'écran, tests).
-    void setLanguage (Language newLanguage, bool persist = true);
-
-    juce::String tr (Text text) const { return translate (text, language); }
-
-private:
-    void load();
-
-    std::unique_ptr<juce::PropertiesFile> settings;
-    Language language = Language::english;
-
-    JUCE_DECLARE_NON_COPYABLE (LanguageSettings)
-};
 
 } // namespace wavesketch::i18n

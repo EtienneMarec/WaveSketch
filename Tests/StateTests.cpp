@@ -173,7 +173,7 @@ public:
 
             const auto state = examplePointsState();
             original.setWaveformState (state);
-            original.setSavedEditorSize ({ 1111, 777 });
+            original.setSavedEditorSize ({ 1128, 1000 });
 
             juce::MemoryBlock saved;
             original.getStateInformation (saved);
@@ -185,7 +185,7 @@ public:
             for (int i = 0; i < 6; ++i)
                 expectEquals (restored.getParameters().getParameter (ids[i])->getValue(),
                               original.getParameters().getParameter (ids[i])->getValue(), ids[i]);
-            expect (restored.getSavedEditorSize() == juce::Point<int> (1111, 777));
+            expect (restored.getSavedEditorSize() == juce::Point<int> (1128, 1000));
 
             juce::MemoryBlock savedAgain;
             restored.getStateInformation (savedAgain);
@@ -194,8 +194,8 @@ public:
             // À l'ouverture de l'interface : la fenêtre reprend sa taille et affiche la waveform restaurée.
             std::unique_ptr<juce::AudioProcessorEditor> editor (restored.createEditorAndMakeActive());
             expect (editor != nullptr);
-            expectEquals (editor->getWidth(), 1111);
-            expectEquals (editor->getHeight(), 777);
+            expectEquals (editor->getWidth(), 1128);
+            expectEquals (editor->getHeight(), 1000);
             editor.reset();
             expect (restored.getWaveformState() == state);
         }

@@ -164,6 +164,15 @@ Pour chaque échelle : *Paramètres Windows → Système → Écran → Échelle
 - [ ] Dessiner vite en grande taille de fenêtre : l'affichage reste fluide (pas de saccades visibles).
 - [ ] Fermer la fenêtre en tenant une note du clavier virtuel : la note s'arrête (pas de note bloquée).
 
+**Thème papier (principal) et thème sombre**
+- [ ] À la première ouverture, le plugin apparaît comme la feuille déchirée de la photo, sur fond noir, avec le titre encadré, le crayon entouré en haut à droite, « waveform », la ligne du zéro en pointillés et les repères « 0 » et « T ».
+- [ ] Le texte utilise la police dessinée à la main ; les chiffres et symboles absents de la police (0–9, « … », « ( ) », « - ») s'affichent quand même (police de secours).
+- [ ] Redimensionner : la feuille garde exactement sa forme (pas d'étirement), l'interface reste à l'intérieur.
+- [ ] Le crayon entouré bascule entre main levée et mode points (l'icône change : crayon / courbe à points rouges).
+- [ ] Le bouton rond lune / feuille bascule entre thème papier et thème sombre ; le choix est conservé après redémarrage d'Ableton.
+- [ ] Ouvrir puis fermer plusieurs fois la fenêtre, puis fermer Ableton : **Ableton se ferme normalement** (pas de blocage à la fermeture).
+- [ ] À 125 % et 150 % : traits et police nets, rien ne déborde de la feuille.
+
 **Langue (FR / EN)**
 - [ ] Boutons **FR / EN** à côté du titre : tous les textes changent immédiatement (boutons, info-bulles, menu Presets, aide de la zone de dessin, titres ENVELOPPE / ENVELOPE et SORTIE / OUTPUT).
 - [ ] Changer de langue pendant qu'une note joue : aucun effet sur le son.

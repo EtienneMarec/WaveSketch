@@ -18,6 +18,15 @@ namespace
     constexpr Entry entries[] = {
         { Text::appSubtitle,           "synthé à waveform dessinée",  "hand-drawn waveform synth" },
         { Text::languageTooltip,       "Langue de l'interface",       "Interface language" },
+        { Text::themeTooltipToPaper,   "Thème : sombre. Cliquer pour revenir au thème papier (dessiné).",
+                                       "Theme: dark. Click to go back to the paper (hand-drawn) theme." },
+        { Text::themeTooltipToDark,    "Thème : papier (dessiné). Cliquer pour passer au thème sombre.",
+                                       "Theme: paper (hand-drawn). Click to switch to the dark theme." },
+        { Text::modeSwitchToPoints,    "Mode : main levée. Cliquer pour passer en mode points.",
+                                       "Mode: freehand. Click to switch to points mode." },
+        { Text::modeSwitchToFreehand,  "Mode : points. Cliquer pour revenir à la main levée.",
+                                       "Mode: points. Click to go back to freehand drawing." },
+        { Text::labelWaveform,         "waveform",                    "waveform" },
 
         { Text::modeFreehand,          "Main levée",                  "Freehand" },
         { Text::modeFreehandTooltip,   "Dessiner librement la courbe", "Draw the curve freely" },
@@ -95,8 +104,6 @@ namespace
         }();
         return t;
     }
-
-    const juce::Identifier languageKey { "language" };
 }
 
 juce::String translate (Text text, Language language)
@@ -112,48 +119,6 @@ juce::String translate (Text text, Language language)
 Language getSystemLanguage()
 {
     return juce::SystemStats::getUserLanguage().startsWithIgnoreCase ("fr") ? Language::french : Language::english;
-}
-
-//==============================================================================
-LanguageSettings::LanguageSettings()
-{
-    juce::PropertiesFile::Options options;
-    options.applicationName = "WaveSketch";
-    options.filenameSuffix = ".settings";
-    options.folderName = "WaveSketch";
-    options.osxLibrarySubFolder = "Application Support";
-    settings = std::make_unique<juce::PropertiesFile> (options);
-    load();
-}
-
-LanguageSettings::LanguageSettings (const juce::File& settingsFile)
-{
-    settings = std::make_unique<juce::PropertiesFile> (settingsFile, juce::PropertiesFile::Options());
-    load();
-}
-
-void LanguageSettings::load()
-{
-    const auto saved = settings->getValue (languageKey.toString());
-
-    if (saved == "fr")      language = Language::french;
-    else if (saved == "en") language = Language::english;
-    else                    language = getSystemLanguage();
-}
-
-void LanguageSettings::setLanguage (Language newLanguage, bool persist)
-{
-    if (persist)
-    {
-        settings->setValue (languageKey.toString(), newLanguage == Language::french ? "fr" : "en");
-        settings->saveIfNeeded();
-    }
-
-    if (newLanguage != language)
-    {
-        language = newLanguage;
-        sendChangeMessage();
-    }
 }
 
 } // namespace wavesketch::i18n
