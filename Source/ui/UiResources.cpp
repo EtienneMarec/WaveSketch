@@ -49,6 +49,8 @@ namespace
 UiResources::UiResources()
     : handTypeface (juce::Typeface::createSystemTypefaceFor (
           BinaryData::WaveSketchHandRegular_ttf, static_cast<size_t> (BinaryData::WaveSketchHandRegular_ttfSize))),
+      handSymbolsTypeface (juce::Typeface::createSystemTypefaceFor (
+          BinaryData::WaveSketchHand2Regular_ttf, static_cast<size_t> (BinaryData::WaveSketchHand2Regular_ttfSize))),
       paperTexture (makePaperTexture())
 {
 }

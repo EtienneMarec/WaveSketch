@@ -40,7 +40,8 @@ protected:
         {
             g.setColour (p.ink.withAlpha (0.7f));
             g.setFont (theme::handFont (juce::jmin (11.0f, getKeyWidth() * 0.7f)));
-            g.drawText (text, area.withTrimmedBottom (2.0f), juce::Justification::centredBottom, false);
+            // Texte resserré si besoin : certains chiffres manuscrits (« 2 », « 7 ») sont larges.
+            g.drawFittedText (text, area.withTrimmedBottom (2.0f).toNearestInt(), juce::Justification::centredBottom, 1, 0.4f);
         }
     }
 

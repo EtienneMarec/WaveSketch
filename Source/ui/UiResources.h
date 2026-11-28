@@ -15,8 +15,15 @@ struct UiResources
 {
     UiResources();
 
-    juce::Typeface::Ptr handTypeface; // police dessinée à la main (nullptr si illisible)
-    juce::Image paperTexture;         // petite mosaïque de grain de papier
+    // Police dessinée à la main, en deux fichiers (75 caractères maximum chacun) :
+    //  - la première : lettres, accents et ponctuation de base ;
+    //  - la seconde (« Myfont2 ») : chiffres et symboles. Elle est utilisée automatiquement pour
+    //    les caractères absents de la première, tant que ce pointeur la garde chargée.
+    juce::Typeface::Ptr handTypeface;       // nullptr si le fichier est illisible
+    juce::Typeface::Ptr handSymbolsTypeface;
+    juce::Image paperTexture;               // petite mosaïque de grain de papier
+
+    static constexpr const char* handSymbolsFamily = "Myfont2";
 };
 
 } // namespace wavesketch

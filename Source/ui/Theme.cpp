@@ -59,17 +59,18 @@ const Palette& paletteOf (juce::Component& component)
 
 juce::Font handFont (float height)
 {
-    // Police dessinée à la main, intégrée au plugin (Resources/fonts). Les caractères qu'elle ne
-    // contient pas (chiffres, parenthèses, « … »...) sont pris dans Segoe Print, elle aussi manuscrite.
-    const auto handTypeface = juce::SharedResourcePointer<UiResources>()->handTypeface;
+    // Police dessinée à la main, intégrée au plugin (Resources/fonts), en deux fichiers : les lettres
+    // viennent de la première, les chiffres et symboles de la seconde. Segoe Print (manuscrite elle
+    // aussi) ne sert qu'en dernier recours, pour un caractère absent des deux.
+    const juce::SharedResourcePointer<UiResources> resources;
 
-    if (handTypeface == nullptr)
+    if (resources->handTypeface == nullptr)
         return juce::Font (juce::FontOptions ("Segoe Print", height * 0.82f, juce::Font::plain));
 
     // Ses lettres sont petites par rapport à sa hauteur nominale : on l'agrandit d'un tiers.
-    return juce::Font (juce::FontOptions (handTypeface)
+    return juce::Font (juce::FontOptions (resources->handTypeface)
                            .withHeight (height * 1.35f)
-                           .withFallbacks ({ "Segoe Print" })
+                           .withFallbacks ({ UiResources::handSymbolsFamily, "Segoe Print" })
                            .withFallbackEnabled (true));
 }
 

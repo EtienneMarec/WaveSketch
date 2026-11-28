@@ -73,7 +73,8 @@ target_sources(WaveSketch PRIVATE ${WAVESKETCH_SOURCES})
 juce_add_binary_data(WaveSketchData
     HEADER_NAME BinaryData.h
     NAMESPACE   BinaryData
-    SOURCES     Resources/fonts/WaveSketchHand-Regular.ttf)
+    SOURCES     Resources/fonts/WaveSketchHand-Regular.ttf
+                Resources/fonts/WaveSketchHand2-Regular.ttf)
 
 target_include_directories(WaveSketch PRIVATE Source)
 

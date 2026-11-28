@@ -2,6 +2,7 @@
 
 #include "PluginProcessor.h"
 #include "i18n/Strings.h"
+#include "ui/UiResources.h"
 #include "ui/UiSettings.h"
 
 using namespace wavesketch;
@@ -61,6 +62,24 @@ public:
             expect (reloaded.getLanguage() == Language::french);
             expect (reloaded.getTheme() == theme::ThemeId::paper);
             file.deleteFile();
+        }
+
+        beginTest ("Police manuscrite en deux fichiers : lettres dans la 1re, chiffres et symboles dans la 2de");
+        {
+            juce::SharedResourcePointer<UiResources> resources;
+            expect (resources->handTypeface != nullptr);
+            expect (resources->handSymbolsTypeface != nullptr);
+
+            const auto font = theme::handFont (20.0f);
+            const auto familyFor = [&font] (const juce::String& text)
+            {
+                return font.findSuitableFontForText (text).getTypefacePtr()->getName();
+            };
+
+            expectEquals (familyFor ("Sinus"), resources->handTypeface->getName());
+            for (const auto& text : juce::StringArray { "0123456789", juce::String::fromUTF8 ("…"), "(+/-%)",
+                                                        juce::String::fromUTF8 ("±·û") })
+                expectEquals (familyFor (text), juce::String (UiResources::handSymbolsFamily), text);
         }
 
         beginTest ("L'interface s'ouvre dans les deux langues et les deux themes");
