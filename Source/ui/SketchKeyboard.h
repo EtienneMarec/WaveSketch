@@ -39,7 +39,7 @@ protected:
         if (const auto text = getWhiteNoteText (note); text.isNotEmpty())
         {
             g.setColour (p.ink.withAlpha (0.7f));
-            g.setFont (theme::handFont (juce::jmin (11.0f, getKeyWidth() * 0.7f)));
+            g.setFont (theme::handFont (juce::jmin (12.5f, getKeyWidth() * 0.8f)));
             // Texte resserré si besoin : certains chiffres manuscrits (« 2 », « 7 ») sont larges.
             g.drawFittedText (text, area.withTrimmedBottom (2.0f).toNearestInt(), juce::Justification::centredBottom, 1, 0.4f);
         }

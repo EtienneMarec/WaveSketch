@@ -44,6 +44,24 @@ namespace
     };
 }
 
+namespace
+{
+    constexpr float kTooltipFontSize = 14.5f;
+    constexpr float kTooltipPaddingX = 8.0f, kTooltipPaddingY = 5.0f;
+
+    // Texte d'info-bulle sur plusieurs lignes équilibrées, 380 pixels de large au maximum.
+    juce::TextLayout layoutTooltip (const juce::String& text, juce::Colour colour)
+    {
+        juce::AttributedString s;
+        s.setJustification (juce::Justification::centredLeft);
+        s.append (text, uiFont (kTooltipFontSize), colour);
+
+        juce::TextLayout layout;
+        layout.createLayoutWithBalancedLineLengths (s, 380.0f);
+        return layout;
+    }
+}
+
 const Palette& getPalette (ThemeId id)
 {
     return id == ThemeId::dark ? darkPalette : paperPalette;
@@ -67,9 +85,9 @@ juce::Font handFont (float height)
     if (resources->handTypeface == nullptr)
         return juce::Font (juce::FontOptions ("Segoe Print", height * 0.82f, juce::Font::plain));
 
-    // Ses lettres sont petites par rapport à sa hauteur nominale : on l'agrandit d'un tiers.
+    // Ses lettres sont petites par rapport à sa hauteur nominale : on l'agrandit de 60 %.
     return juce::Font (juce::FontOptions (resources->handTypeface)
-                           .withHeight (height * 1.35f)
+                           .withHeight (height * 1.6f)
                            .withFallbacks ({ UiResources::handSymbolsFamily, "Segoe Print" })
                            .withFallbackEnabled (true));
 }
@@ -273,9 +291,9 @@ void LookAndFeel::drawButtonText (juce::Graphics& g, juce::TextButton& button, b
 juce::Font LookAndFeel::getTextButtonFont (juce::TextButton&, int buttonHeight)
 {
     if (palette->handDrawn)
-        return handFont (juce::jmin (17.0f, static_cast<float> (buttonHeight) * 0.48f));
+        return handFont (juce::jmin (19.0f, static_cast<float> (buttonHeight) * 0.52f));
 
-    return uiFont (juce::jmin (15.0f, static_cast<float> (buttonHeight) * 0.5f));
+    return uiFont (juce::jmin (16.5f, static_cast<float> (buttonHeight) * 0.52f));
 }
 
 void LookAndFeel::drawComboBox (juce::Graphics& g, int width, int height, bool,
@@ -326,9 +344,9 @@ void LookAndFeel::drawComboBox (juce::Graphics& g, int width, int height, bool,
 juce::Font LookAndFeel::getComboBoxFont (juce::ComboBox& box)
 {
     if (palette->handDrawn)
-        return handFont (juce::jmin (17.0f, static_cast<float> (box.getHeight()) * 0.48f));
+        return handFont (juce::jmin (19.0f, static_cast<float> (box.getHeight()) * 0.52f));
 
-    return uiFont (juce::jmin (15.0f, static_cast<float> (box.getHeight()) * 0.5f));
+    return uiFont (juce::jmin (16.5f, static_cast<float> (box.getHeight()) * 0.52f));
 }
 
 void LookAndFeel::drawPopupMenuBackground (juce::Graphics& g, int width, int height)
@@ -353,7 +371,7 @@ void LookAndFeel::drawPopupMenuBackground (juce::Graphics& g, int width, int hei
 
 juce::Font LookAndFeel::getPopupMenuFont()
 {
-    return palette->handDrawn ? handFont (16.0f) : uiFont (15.0f);
+    return palette->handDrawn ? handFont (18.0f) : uiFont (16.0f);
 }
 
 void LookAndFeel::drawTooltip (juce::Graphics& g, const juce::String& text, int width, int height)
@@ -375,9 +393,21 @@ void LookAndFeel::drawTooltip (juce::Graphics& g, const juce::String& text, int 
         g.drawRect (bounds, 1.0f);
     }
 
-    g.setColour (p.text);
-    g.setFont (uiFont (13.0f));
-    g.drawFittedText (text, bounds.reduced (6.0f, 3.0f).toNearestInt(), juce::Justification::centredLeft, 4);
+    layoutTooltip (text, p.text).draw (g, bounds.reduced (kTooltipPaddingX, kTooltipPaddingY));
+}
+
+juce::Rectangle<int> LookAndFeel::getTooltipBounds (const juce::String& tipText, juce::Point<int> screenPos,
+                                                    juce::Rectangle<int> parentArea)
+{
+    // Même mise en page que pour le dessin : la boîte a toujours la taille du texte agrandi.
+    const auto layout = layoutTooltip (tipText, palette->text);
+    const int w = juce::roundToInt (layout.getWidth() + 2.0f * kTooltipPaddingX) + 2;
+    const int h = juce::roundToInt (layout.getHeight() + 2.0f * kTooltipPaddingY) + 2;
+
+    return juce::Rectangle<int> (screenPos.x > parentArea.getCentreX() ? screenPos.x - (w + 12) : screenPos.x + 24,
+                                 screenPos.y > parentArea.getCentreY() ? screenPos.y - (h + 6) : screenPos.y + 6,
+                                 w, h)
+        .constrainedWithin (parentArea);
 }
 
 void LookAndFeel::drawCornerResizer (juce::Graphics& g, int width, int height, bool isMouseOver, bool isMouseDragging)
@@ -404,7 +434,7 @@ void LookAndFeel::drawCornerResizer (juce::Graphics& g, int width, int height, b
 juce::Label* LookAndFeel::createSliderTextBox (juce::Slider& slider)
 {
     auto* label = juce::LookAndFeel_V4::createSliderTextBox (slider);
-    label->setFont (uiFont (13.0f));
+    label->setFont (uiFont (15.0f));
     label->setColour (juce::Label::textColourId, slider.findColour (juce::Slider::textBoxTextColourId));
     label->setColour (juce::Label::outlineColourId, juce::Colours::transparentBlack);
     label->setColour (juce::Label::backgroundColourId, juce::Colours::transparentBlack);

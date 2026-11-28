@@ -194,7 +194,7 @@ WaveSketchEditor::~WaveSketchEditor()
 void WaveSketchEditor::addKnob (Knob& knob, const juce::String& paramId, const juce::String& name)
 {
     knob.slider.setName (paramId); // chaque potentiomètre a ainsi son propre tracé « à la main »
-    knob.slider.setTextBoxStyle (juce::Slider::TextBoxBelow, false, 90, 18);
+    knob.slider.setTextBoxStyle (juce::Slider::TextBoxBelow, false, 96, 22);
     knob.slider.setRotaryParameters (juce::degreesToRadians (225.0f), juce::degreesToRadians (495.0f), true);
     knob.slider.setDoubleClickReturnValue (true, audioProcessor.getParameters().getParameter (paramId)->convertFrom0to1 (
                                                      audioProcessor.getParameters().getParameter (paramId)->getDefaultValue()));
@@ -269,7 +269,7 @@ void WaveSketchEditor::applyTheme()
 
     for (auto* k : { &attackKnob, &decayKnob, &sustainKnob, &releaseKnob, &gainKnob, &bendKnob })
     {
-        k->label.setFont (theme::titleFont (p, 14.0f, true));
+        k->label.setFont (theme::titleFont (p, 16.0f, true));
         k->label.setColour (juce::Label::textColourId, p.text);
     }
 
@@ -421,7 +421,7 @@ void WaveSketchEditor::paintPanel (juce::Graphics& g, juce::Rectangle<int> panel
         g.setColour (p.ink);
         sketch::stroke (g, sketch::rectangle (panel.toFloat().reduced (2.0f), sketch::seedFrom ("panel" + juce::String (static_cast<int> (title))),
                                               1.3f, 4.0f), 2.0f);
-        g.setFont (theme::handFont (15.0f));
+        g.setFont (theme::handFont (17.0f));
         g.drawText (tr (title).toLowerCase(), panel.reduced (14, 4).removeFromTop (24), juce::Justification::centredLeft);
         return;
     }
@@ -432,8 +432,8 @@ void WaveSketchEditor::paintPanel (juce::Graphics& g, juce::Rectangle<int> panel
     g.drawRoundedRectangle (panel.toFloat().reduced (0.5f), 8.0f, 1.0f);
 
     g.setColour (p.textDim);
-    g.setFont (theme::uiFont (11.0f, true));
-    g.drawText (tr (title), panel.reduced (12, 6).removeFromTop (14), juce::Justification::topLeft);
+    g.setFont (theme::uiFont (12.5f, true));
+    g.drawText (tr (title), panel.reduced (12, 6).removeFromTop (16), juce::Justification::topLeft);
 }
 
 void WaveSketchEditor::paint (juce::Graphics& g)
@@ -468,15 +468,15 @@ void WaveSketchEditor::paint (juce::Graphics& g)
 
         // Titre encadré, en haut à gauche.
         sketch::stroke (g, sketch::rectangle (titleArea.toFloat(), sketch::seedFrom ("title-box"), 1.4f, 5.0f), 2.4f);
-        g.setFont (theme::handFont (25.0f));
+        g.setFont (theme::handFont (28.0f));
         g.drawText ("WaveSketch", titleArea.reduced (12, 0).withTrimmedBottom (2), juce::Justification::centredLeft);
         g.setColour (p.textDim);
-        g.setFont (theme::uiFont (10.5f));
+        g.setFont (theme::uiFont (11.5f));
         g.drawText (version, titleArea.reduced (6, 3), juce::Justification::bottomRight);
 
         // Étiquette « waveform » au-dessus de la zone de dessin, comme sur le croquis.
         g.setColour (p.ink);
-        g.setFont (theme::handFont (17.0f));
+        g.setFont (theme::handFont (19.0f));
         g.drawText (tr (Text::labelWaveform), waveformLabelArea, juce::Justification::bottomLeft);
     }
     else
@@ -485,13 +485,13 @@ void WaveSketchEditor::paint (juce::Graphics& g)
 
         auto title = titleArea;
         g.setColour (p.text);
-        g.setFont (theme::uiFont (22.0f, true));
+        g.setFont (theme::uiFont (24.0f, true));
         g.drawText ("WaveSketch", title.removeFromTop (title.getHeight() * 3 / 5), juce::Justification::bottomLeft);
         g.setColour (p.textDim);
-        g.setFont (theme::uiFont (11.5f));
+        g.setFont (theme::uiFont (12.5f));
         g.drawText (version + juce::String::fromUTF8 (" · ") + tr (Text::appSubtitle), title, juce::Justification::topLeft);
 
-        g.setFont (theme::uiFont (11.0f, true));
+        g.setFont (theme::uiFont (12.5f, true));
         g.drawText (tr (Text::labelWaveform).toUpperCase(), waveformLabelArea, juce::Justification::bottomLeft);
     }
 
@@ -513,13 +513,13 @@ void WaveSketchEditor::paintOverChildren (juce::Graphics& g)
 
 void WaveSketchEditor::layoutKnobGroup (juce::Rectangle<int> area, std::initializer_list<Knob*> knobs)
 {
-    area = area.reduced (8, 0).withTrimmedTop (28).withTrimmedBottom (6);
+    area = area.reduced (8, 0).withTrimmedTop (30).withTrimmedBottom (6);
     const int width = area.getWidth() / static_cast<int> (knobs.size());
 
     for (auto* k : knobs)
     {
         auto cell = area.removeFromLeft (width);
-        k->label.setBounds (cell.removeFromTop (22));
+        k->label.setBounds (cell.removeFromTop (26));
         k->slider.setBounds (cell.reduced (4, 0));
     }
 }

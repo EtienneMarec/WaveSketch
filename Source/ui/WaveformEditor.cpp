@@ -284,7 +284,7 @@ void WaveformEditor::paint (juce::Graphics& g)
 
     // Repères « 0 » (ligne du zéro, à gauche) et « T » (fin de la période, à droite).
     g.setColour (p.handDrawn ? p.ink : p.textDim);
-    g.setFont (theme::titleFont (p, 15.0f));
+    g.setFont (theme::titleFont (p, 18.0f));
     g.drawText ("0", juce::Rectangle<float> (0.0f, area.getCentreY() - 12.0f, area.getX() - 6.0f, 24.0f),
                 juce::Justification::centredRight);
     g.drawText ("T", juce::Rectangle<float> (area.getRight() + 6.0f, area.getCentreY() - 30.0f,
@@ -293,10 +293,10 @@ void WaveformEditor::paint (juce::Graphics& g)
 
     // Aide discrète en haut à gauche, rappelant les gestes du mode actuel.
     const auto hint = language->tr (state.mode == EditMode::points ? i18n::Text::hintPoints : i18n::Text::hintFreehand);
-    const auto hintFont = p.handDrawn ? theme::handFont (13.0f) : theme::uiFont (12.5f);
+    const auto hintFont = p.handDrawn ? theme::handFont (14.5f) : theme::uiFont (14.0f);
     const float hintWidth = juce::GlyphArrangement::getStringWidth (hintFont, hint) + 14.0f;
     const auto hintArea = juce::Rectangle<float> (area.getX() + 6.0f, area.getY() + 6.0f,
-                                                  juce::jmin (hintWidth, area.getWidth() - 12.0f), p.handDrawn ? 24.0f : 20.0f);
+                                                  juce::jmin (hintWidth, area.getWidth() - 12.0f), p.handDrawn ? 28.0f : 23.0f);
 
     g.setColour ((p.handDrawn ? p.background : p.panel).withAlpha (0.85f)); // la courbe ne gêne pas la lecture
     g.fillRoundedRectangle (hintArea, 4.0f);
