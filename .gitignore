@@ -1,4 +1,4 @@
-# Dossiers de build CMake
+# CMake build folders
 /build/
 /build-*/
 /out/
@@ -14,13 +14,13 @@
 CMakeSettings.json
 CMakeUserPresets.json
 
-# Outils téléchargés localement (pluginval, etc.)
+# Tools downloaded locally (pluginval, etc.)
 /tools/
 
-# Archives produites par package.bat
+# Archives produced by package.bat
 /dist/
 
-# Journaux et fichiers temporaires
+# Logs and temporary files
 *.log
 pluginval-logs/
 Thumbs.db

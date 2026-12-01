@@ -7,17 +7,17 @@
 namespace wavesketch
 {
 
-// Nombre d'échantillons dans une période de la waveform.
-// Une puissance de 2 permet de "boucler" un index avec un simple masque binaire (i & kTableMask).
+// Number of samples in one period of the waveform.
+// A power of 2 lets an index "wrap around" with a simple bit mask (i & kTableMask).
 constexpr int kTableSize = 2048;
 constexpr int kTableMask = kTableSize - 1;
 
-// La waveform telle que dessinée par l'utilisateur, valeurs dans [-1, 1].
+// The waveform as drawn by the user, values in [-1, 1].
 using WaveformData = std::array<float, kTableSize>;
 
-// Lit la table à une position fractionnaire. phase ∈ [0, 1) représente une période complète.
-// Interpolation d'Hermite cubique (4 points) : beaucoup plus propre qu'une interpolation linéaire
-// pour un coût négligeable, ce qui réduit le bruit de "marches d'escalier" entre deux échantillons.
+// Reads the table at a fractional position. phase ∈ [0, 1) covers one full period.
+// Cubic Hermite interpolation (4 points): much cleaner than linear interpolation
+// for a negligible cost, which reduces the "staircase" noise between two samples.
 inline float readTable (const float* table, double phase) noexcept
 {
     const double pos = phase * kTableSize;
@@ -35,29 +35,29 @@ inline float readTable (const float* table, double phase) noexcept
     return ((c3 * f + c2) * f + c1) * f + x0;
 }
 
-// Ensemble de tables prêtes à être jouées par le thread audio.
+// Set of tables ready to be played by the audio thread.
 //
-// Anti-aliasing par "mipmaps" : un son numérique ne peut pas contenir de fréquence au-dessus
-// de la moitié de la fréquence d'échantillonnage (Nyquist). Une harmonique qui dépasse se
-// "replie" en une fréquence parasite, non musicale : c'est l'aliasing. On prépare donc, par FFT,
-// une version de la waveform par octave, dont on a retiré les harmoniques trop aiguës.
-// Chaque voix choisit la version qui contient le plus d'harmoniques sans dépasser Nyquist.
+// "Mipmap" anti-aliasing: a digital sound cannot contain frequencies above half the
+// sample rate (Nyquist). A harmonic that goes beyond it "folds back" into a spurious,
+// unmusical frequency: that is aliasing. So we prepare, by FFT, one version of the
+// waveform per octave, with the harmonics that are too high removed.
+// Each voice picks the version with the most harmonics that stays below Nyquist.
 //
-// L'ensemble est construit hors du thread audio puis n'est plus jamais modifié : le thread audio
-// peut le lire sans verrou. Pour changer de son, on publie un nouvel ensemble (TablePublisher).
+// The set is built off the audio thread and never modified afterwards: the audio thread
+// can read it without a lock. To change the sound, a new set is published (TablePublisher).
 class WavetableSet
 {
 public:
-    // Niveau 0 : 512 harmoniques. Chaque niveau suivant en garde deux fois moins (une octave),
-    // jusqu'à 1 seule (sinus pur). Le dernier niveau est silencieux : il sert quand même la
-    // fondamentale dépasserait Nyquist (note extrêmement aiguë + pitch bend).
-    // 512 et non 1024 : la table reste suréchantillonnée 2x, ce qui garde l'interpolation précise.
+    // Level 0: 512 harmonics. Each following level keeps half as many (one octave less),
+    // down to a single one (pure sine). The last level is silent: it is used when even the
+    // fundamental would exceed Nyquist (extremely high note + pitch bend).
+    // 512 rather than 1024: the table stays 2x oversampled, which keeps the interpolation accurate.
     static constexpr int kMaxHarmonics = 512;
     static constexpr int kNumBandLimitedLevels = 10;
     static constexpr int kNumLevels = kNumBandLimitedLevels + 1;
 
-    // Construit les tables : retrait de la composante continue (DC), limitation de bande par octave,
-    // puis normalisation du niveau. La waveform reçue (le dessin affiché) n'est pas modifiée.
+    // Builds the tables: DC component removal, band limiting per octave, then level
+    // normalisation. The waveform passed in (the drawing on screen) is not modified.
     static std::unique_ptr<WavetableSet> create (const WaveformData& waveform);
 
     static constexpr int getMaxHarmonic (int level) noexcept
@@ -65,11 +65,11 @@ public:
         return level < kNumBandLimitedLevels ? (kMaxHarmonics >> level) : 0;
     }
 
-    // Niveau à utiliser pour une note dont la phase avance de `phaseIncrement`
-    // (fréquence / fréquence d'échantillonnage) à chaque échantillon.
+    // Level to use for a note whose phase advances by `phaseIncrement`
+    // (frequency / sample rate) at each sample.
     static int getLevelFor (double phaseIncrement) noexcept
     {
-        // L'harmonique h a pour fréquence h × f : elle doit rester sous Nyquist, soit h × inc ≤ 0,5.
+        // Harmonic h has frequency h × f: it must stay below Nyquist, i.e. h × inc ≤ 0.5.
         for (int level = 0; level < kNumBandLimitedLevels; ++level)
             if (getMaxHarmonic (level) * phaseIncrement <= 0.5)
                 return level;
@@ -82,13 +82,13 @@ public:
         return tables.data() + static_cast<size_t> (level) * kTableSize;
     }
 
-    // Gain appliqué pour amener le pic du signal à 1 (0 si la waveform est silencieuse).
+    // Gain applied to bring the signal peak to 1 (0 if the waveform is silent).
     float getNormalisationGain() const noexcept { return normalisationGain; }
 
 private:
     WavetableSet() = default;
 
-    std::vector<float> tables; // kNumLevels tables de kTableSize échantillons, à la suite
+    std::vector<float> tables; // kNumLevels tables of kTableSize samples, one after the other
     float normalisationGain = 1.0f;
 };
 

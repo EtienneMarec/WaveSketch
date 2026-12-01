@@ -13,7 +13,7 @@ namespace
 {
     constexpr double twoPi = 6.283185307179586;
 
-    // Magnitude de chaque harmonique (0 .. kTableSize/2) d'une table.
+    // Magnitude of each harmonic (0 .. kTableSize/2) of a table.
     std::vector<float> tableSpectrum (const float* table)
     {
         juce::dsp::FFT fft (11);
@@ -26,12 +26,12 @@ namespace
 
     struct SpectrumReport
     {
-        double worstNonHarmonicDb = 0.0; // pic le plus fort hors harmoniques, relatif à la fondamentale
+        double worstNonHarmonicDb = 0.0; // strongest peak outside the harmonics, relative to the fundamental
         double thirdHarmonicDb = 0.0;
     };
 
-    // Analyse spectrale d'un signal : tout ce qui ne tombe pas sur un multiple de la fondamentale
-    // est de l'aliasing (ou du bruit). Fenêtre de Blackman-Harris pour des lobes secondaires < -90 dB.
+    // Spectral analysis of a signal: anything that does not fall on a multiple of the fundamental
+    // is aliasing (or noise). Blackman-Harris window for side lobes below -90 dB.
     SpectrumReport analyse (const std::vector<float>& signal, double sampleRate, double fundamental)
     {
         constexpr int order = 15;
@@ -91,7 +91,7 @@ namespace
         engine.noteOn (note, 1.0f);
 
         std::vector<float> warmup (4096);
-        engine.render (warmup.data(), (int) warmup.size()); // on ignore l'attaque
+        engine.render (warmup.data(), (int) warmup.size()); // skip the attack
 
         std::vector<float> out ((size_t) numSamples);
         engine.render (out.data(), numSamples);
@@ -102,11 +102,11 @@ namespace
 class MipmapTests final : public juce::UnitTest
 {
 public:
-    MipmapTests() : juce::UnitTest ("Anti-aliasing, DC et normalisation", "WaveSketch") {}
+    MipmapTests() : juce::UnitTest ("Anti-aliasing, DC and normalisation", "WaveSketch") {}
 
     void runTest() override
     {
-        beginTest ("Chaque octave ne contient aucune harmonique au-dessus de sa limite");
+        beginTest ("No octave contains any harmonic above its limit");
         {
             const auto set = WavetableSet::create (makeBasicShape (BasicShape::saw));
             for (int level = 0; level < WavetableSet::kNumLevels; ++level)
@@ -120,11 +120,11 @@ public:
                 if (maxHarmonic > 0)
                     expectLessThan (outOfBand / inBand, 1.0e-4f);
                 else
-                    expectLessThan (outOfBand, 1.0e-6f); // niveau silencieux
+                    expectLessThan (outOfBand, 1.0e-6f); // silent level
             }
         }
 
-        beginTest ("Les harmoniques conservees sont intactes");
+        beginTest ("The kept harmonics are intact");
         {
             const auto saw = makeBasicShape (BasicShape::saw);
             const auto set = WavetableSet::create (saw);
@@ -135,7 +135,7 @@ public:
                                            original[1] * 1.0e-4f);
         }
 
-        beginTest ("Retrait du DC sur un dessin decale vers le haut");
+        beginTest ("DC removal on a drawing shifted upwards");
         {
             WaveformData offset {};
             for (int i = 0; i < kTableSize; ++i)
@@ -143,7 +143,7 @@ public:
 
             const auto copy = offset;
             const auto set = WavetableSet::create (offset);
-            expect (offset == copy); // le dessin n'est pas modifié
+            expect (offset == copy); // the drawing is not modified
 
             for (int level = 0; level < WavetableSet::kNumLevels; ++level)
             {
@@ -154,7 +154,7 @@ public:
             }
         }
 
-        beginTest ("Normalisation : un petit dessin atteint le niveau plein");
+        beginTest ("Normalisation: a small drawing reaches full level");
         {
             WaveformData quiet {};
             for (int i = 0; i < kTableSize; ++i)
@@ -168,7 +168,7 @@ public:
             expectWithinAbsoluteError (set->getNormalisationGain(), 10.0f, 1.0e-2f);
         }
 
-        beginTest ("Dessin plat ou constant : silence, sans NaN");
+        beginTest ("Flat or constant drawing: silence, no NaN");
         for (float constant : { 0.0f, 0.7f, -1.0f })
         {
             WaveformData flat {};
@@ -179,7 +179,7 @@ public:
                     expect (std::abs (set->getLevel (level)[i]) < 1.0e-6f);
         }
 
-        beginTest ("Choix de l'octave : jamais au-dessus de Nyquist, et le plus riche possible");
+        beginTest ("Octave choice: never above Nyquist, and as rich as possible");
         for (double sr : { 44100.0, 48000.0, 96000.0, 192000.0 })
         {
             for (double note = -24.0; note <= 151.0; note += 0.25)
@@ -192,21 +192,21 @@ public:
             }
         }
 
-        beginTest ("Carre joue dans l'aigu : aucun aliasing mesurable (sortie du moteur)");
+        beginTest ("Square wave played high: no measurable aliasing (engine output)");
         for (auto [note, sr] : { std::pair { 84, 48000.0 }, std::pair { 96, 48000.0 }, std::pair { 108, 48000.0 },
                                  std::pair { 100, 44100.0 }, std::pair { 112, 96000.0 } })
         {
             const double freq = 440.0 * std::exp2 ((note - 69.0) / 12.0);
             const auto report = analyse (renderNote (BasicShape::square, note, sr, 1 << 15), sr, freq);
-            logMessage ("  note " + juce::String (note) + " @ " + juce::String (sr) + " Hz : pire composante hors harmonique "
+            logMessage ("  note " + juce::String (note) + " @ " + juce::String (sr) + " Hz: worst non-harmonic component "
                         + juce::String (report.worstNonHarmonicDb, 1) + " dB");
             expectLessThan (report.worstNonHarmonicDb, -70.0);
 
             if (3.0 * freq < sr / 2.0)
-                expectWithinAbsoluteError (report.thirdHarmonicDb, 20.0 * std::log10 (1.0 / 3.0), 1.0); // carré : h3 = 1/3
+                expectWithinAbsoluteError (report.thirdHarmonicDb, 20.0 * std::log10 (1.0 / 3.0), 1.0); // square: h3 = 1/3
         }
 
-        beginTest ("Controle : un carre naif (sans anti-aliasing) est bien detecte");
+        beginTest ("Control: a naive square (no anti-aliasing) is detected");
         {
             constexpr double sr = 48000.0;
             const double freq = 440.0 * std::exp2 ((96 - 69.0) / 12.0);
@@ -219,7 +219,7 @@ public:
                 phase -= std::floor (phase);
             }
             const auto report = analyse (naive, sr, freq);
-            logMessage ("  carre naif : " + juce::String (report.worstNonHarmonicDb, 1) + " dB");
+            logMessage ("  naive square: " + juce::String (report.worstNonHarmonicDb, 1) + " dB");
             expectGreaterThan (report.worstNonHarmonicDb, -40.0);
         }
     }

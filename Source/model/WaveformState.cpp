@@ -74,8 +74,8 @@ WaveformData renderPoints (const std::vector<ControlPoint>& input)
         return out;
     }
 
-    // La courbe est périodique : avant le premier point vient le dernier (décalé d'une période),
-    // après le dernier revient le premier.
+    // The curve is periodic: before the first point comes the last one (shifted by one period),
+    // and after the last one comes the first one again.
     const auto X = [&] (int i) -> double
     {
         if (i < 0)  return pts[static_cast<size_t> (n - 1)].x - 1.0;
@@ -84,8 +84,8 @@ WaveformData renderPoints (const std::vector<ControlPoint>& input)
     };
     const auto Y = [&] (int i) -> double { return pts[static_cast<size_t> (((i % n) + n) % n)].y; };
 
-    // Pente de la tangente en chaque point (Fritsch-Carlson) : nulle aux sommets et creux,
-    // ce qui empêche la courbe de dépasser les points.
+    // Slope of the tangent at each point (Fritsch-Carlson): zero at peaks and troughs,
+    // which stops the curve from overshooting the points.
     std::vector<double> tangent (static_cast<size_t> (n + 1));
     for (int i = 0; i < n; ++i)
     {
@@ -101,7 +101,7 @@ WaveformData renderPoints (const std::vector<ControlPoint>& input)
     {
         double t = static_cast<double> (s) / kTableSize;
         if (t < X (0))
-            t += 1.0; // portion avant le premier point = fin du dernier segment
+            t += 1.0; // section before the first point = end of the last segment
 
         int i = 0;
         while (i < n - 1 && t >= X (i + 1))

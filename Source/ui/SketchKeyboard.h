@@ -8,7 +8,7 @@
 namespace wavesketch
 {
 
-// Clavier virtuel : dessiné à la main en thème papier, classique en thème sombre.
+// Virtual keyboard: hand-drawn in the paper theme, classic in the dark theme.
 class SketchKeyboard final : public juce::MidiKeyboardComponent
 {
 public:
@@ -31,7 +31,7 @@ protected:
             g.fillRect (area.reduced (1.5f, 1.0f));
         }
 
-        // Séparation entre deux touches : un trait vertical au feutre.
+        // Separation between two keys: a vertical felt-pen line.
         g.setColour (p.ink.withAlpha (0.85f));
         sketch::stroke (g, sketch::line ({ area.getX(), area.getY() + 1.0f }, { area.getX(), area.getBottom() - 1.0f },
                                          static_cast<juce::uint32> (note) * 97u, 0.7f, 0.0f), 1.2f);
@@ -40,7 +40,7 @@ protected:
         {
             g.setColour (p.ink.withAlpha (0.7f));
             g.setFont (theme::handFont (juce::jmin (12.5f, getKeyWidth() * 0.8f)));
-            // Texte resserré si besoin : certains chiffres manuscrits (« 2 », « 7 ») sont larges.
+            // Text squeezed if needed: some handwritten digits ("2", "7") are wide.
             g.drawFittedText (text, area.withTrimmedBottom (2.0f).toNearestInt(), juce::Justification::centredBottom, 1, 0.4f);
         }
     }
@@ -55,7 +55,7 @@ protected:
             return;
         }
 
-        // Touche noire « coloriée » au feutre, aux bords un peu irréguliers.
+        // Black key "coloured in" with felt pen, with slightly irregular edges.
         juce::Random random (note * 131 + 7);
         const auto j = [&random] { return (random.nextFloat() - 0.5f) * 1.6f; };
         const auto r = area.reduced (1.0f, 0.0f).withTrimmedBottom (1.0f);

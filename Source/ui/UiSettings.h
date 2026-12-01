@@ -9,20 +9,20 @@
 namespace wavesketch
 {
 
-// Préférences d'affichage (langue et thème), communes à toutes les instances du plugin et
-// mémorisées d'une session à l'autre dans %APPDATA%\WaveSketch\WaveSketch.settings.
-// À utiliser via juce::SharedResourcePointer<UiSettings>, depuis le message thread.
-// Prévient ses écouteurs (ChangeListener) à chaque changement.
+// Display preferences (language and theme), shared by every instance of the plugin and
+// remembered from one session to the next in %APPDATA%\WaveSketch\WaveSketch.settings.
+// To be used through juce::SharedResourcePointer<UiSettings>, from the message thread.
+// Notifies its listeners (ChangeListener) on every change.
 class UiSettings final : public juce::ChangeBroadcaster
 {
 public:
-    UiSettings();                                  // fichier de réglages standard
-    explicit UiSettings (const juce::File& settingsFile); // fichier précis (tests)
+    UiSettings();                                  // standard settings file
+    explicit UiSettings (const juce::File& settingsFile); // specific file (tests)
 
     i18n::Language getLanguage() const noexcept { return language; }
     theme::ThemeId getTheme() const noexcept    { return themeId; }
 
-    // persist = false : change le réglage sans l'écrire sur le disque (captures d'écran, tests).
+    // persist = false: changes the setting without writing it to disk (screenshots, tests).
     void setLanguage (i18n::Language newLanguage, bool persist = true);
     void setTheme (theme::ThemeId newTheme, bool persist = true);
 

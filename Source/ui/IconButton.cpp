@@ -6,21 +6,21 @@ namespace wavesketch
 
 namespace
 {
-    // Les icônes sont décrites dans un carré de 0 à 1, puis agrandies à la taille du bouton.
+    // Icons are described in a 0 to 1 square, then scaled to the size of the button.
     juce::Path pencilIcon()
     {
         juce::Path p;
-        // Corps du crayon en diagonale, pointe en bas à gauche
+        // Pencil body diagonally, tip at the bottom left
         p.startNewSubPath (0.70f, 0.18f);
         p.lineTo (0.82f, 0.30f);
         p.lineTo (0.38f, 0.74f);
         p.lineTo (0.26f, 0.62f);
         p.closeSubPath();
-        // Pointe
+        // Tip
         p.startNewSubPath (0.26f, 0.62f);
         p.lineTo (0.20f, 0.80f);
         p.lineTo (0.38f, 0.74f);
-        // Bague de la gomme
+        // Eraser ferrule
         p.startNewSubPath (0.63f, 0.25f);
         p.lineTo (0.75f, 0.37f);
         return p;
@@ -46,7 +46,7 @@ namespace
     juce::Path paperIcon()
     {
         juce::Path p;
-        // Feuille avec un coin plié
+        // Sheet with a folded corner
         p.startNewSubPath (0.30f, 0.20f);
         p.lineTo (0.58f, 0.20f);
         p.lineTo (0.72f, 0.34f);
@@ -56,7 +56,7 @@ namespace
         p.startNewSubPath (0.58f, 0.20f);
         p.lineTo (0.58f, 0.34f);
         p.lineTo (0.72f, 0.34f);
-        // Deux lignes d'écriture
+        // Two lines of writing
         p.startNewSubPath (0.38f, 0.50f);
         p.lineTo (0.62f, 0.50f);
         p.startNewSubPath (0.38f, 0.63f);
@@ -66,7 +66,7 @@ namespace
 
     juce::Path settingsIcon()
     {
-        // Trois curseurs de table de mixage
+        // Three mixing desk faders
         juce::Path p;
         const float knobs[] = { 0.58f, 0.36f, 0.50f };
         for (int i = 0; i < 3; ++i)
@@ -120,7 +120,7 @@ void IconButton::paintButton (juce::Graphics& g, bool isMouseOver, bool isButton
     shape.applyTransform (juce::AffineTransform::scale (circle.getWidth(), circle.getHeight())
                               .translated (circle.getX(), circle.getY()));
 
-    // Lune : un disque plein « croqué » par un second disque de la couleur du fond.
+    // Moon: a full disc "bitten" by a second disc of the background colour.
     const auto drawMoon = [&] (juce::Colour ink, juce::Colour under)
     {
         const float r = circle.getWidth() * 0.27f;

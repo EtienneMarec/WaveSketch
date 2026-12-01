@@ -9,22 +9,22 @@
 namespace wavesketch
 {
 
-// Fait passer des WavetableSet du thread de l'interface vers le thread audio, sans verrou
-// et sans que le thread audio ait jamais à allouer ou libérer de mémoire.
+// Hands WavetableSets over from the UI thread to the audio thread, without locks
+// and without the audio thread ever having to allocate or free memory.
 //
-//  - publish()        : thread non-audio. Dépose un nouvel ensemble dans une "boîte aux lettres"
-//                       atomique. Si l'audio n'avait pas encore pris le précédent, celui-ci
-//                       n'a jamais été vu par l'audio : on peut le supprimer tout de suite.
-//  - takePending()    : thread audio. Récupère l'ensemble en attente (ou nullptr).
-//  - retire()         : thread audio. Rend un ensemble devenu inutile via une file sans verrou.
-//  - collectGarbage() : thread de l'interface (message thread) uniquement. Supprime les
-//                       ensembles rendus par l'audio.
+//  - publish()        : non-audio thread. Drops a new set into an atomic "mailbox".
+//                       If the audio thread had not taken the previous one yet, that one
+//                       was never seen by the audio thread, so it can be deleted right away.
+//  - takePending()    : audio thread. Takes the pending set (or nullptr).
+//  - retire()         : audio thread. Returns a set that is no longer needed through a lock-free queue.
+//  - collectGarbage() : UI thread (message thread) only. Deletes the sets
+//                       returned by the audio thread.
 class TablePublisher
 {
 public:
     TablePublisher() = default;
 
-    // À ne détruire qu'une fois le thread audio arrêté (c'est le cas à la destruction du plugin).
+    // Only destroy once the audio thread has stopped (which is the case when the plugin is destroyed).
     ~TablePublisher()
     {
         delete pending.exchange (nullptr);
@@ -41,7 +41,7 @@ public:
         return pending.exchange (nullptr, std::memory_order_acq_rel);
     }
 
-    // Renvoie false si la file est pleine : l'appelant garde alors l'ensemble et réessaie plus tard.
+    // Returns false if the queue is full: the caller then keeps the set and tries again later.
     bool retire (WavetableSet* set) noexcept
     {
         const auto scope = fifo.write (1);

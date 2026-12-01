@@ -14,7 +14,7 @@ namespace
         const char* english;
     };
 
-    // Chaque texte avec ses deux traductions (fichier en UTF-8).
+    // Each text with its two translations (this file is UTF-8).
     constexpr Entry entries[] = {
         { Text::appSubtitle,           "synthé à waveform dessinée",  "hand-drawn waveform synth" },
         { Text::languageTooltip,       "Langue de l'interface",       "Interface language" },
@@ -97,7 +97,7 @@ namespace
                                        "Could not write the file {file}" },
     };
 
-    // Table indexée par Text, construite une fois (et vérifiée par les tests : aucun texte manquant).
+    // Table indexed by Text, built once (and checked by the tests: no missing text).
     const std::array<const Entry*, static_cast<size_t> (Text::count)>& table()
     {
         static const auto t = []

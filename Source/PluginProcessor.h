@@ -8,12 +8,12 @@
 #include "dsp/WavetableBuilder.h"
 #include "model/WaveformState.h"
 
-// Le "processeur" est le cœur du plugin : c'est lui que l'hôte (Ableton) appelle
-// pour produire le son (processBlock) et pour sauvegarder/restaurer l'état.
-// L'interface graphique (l'éditeur) est un objet séparé, créé et détruit à la
-// demande quand l'utilisateur ouvre ou ferme la fenêtre du plugin.
+// The "processor" is the core of the plugin: it is what the host (Ableton) calls
+// to produce the sound (processBlock) and to save/restore the state.
+// The graphical interface (the editor) is a separate object, created and destroyed
+// on demand when the user opens or closes the plugin window.
 class WaveSketchProcessor final : public juce::AudioProcessor,
-                                  public juce::ChangeBroadcaster, // prévient l'interface quand la waveform change
+                                  public juce::ChangeBroadcaster, // tells the UI when the waveform changes
                                   private juce::MidiKeyboardState::Listener,
                                   private juce::Timer
 {
@@ -45,8 +45,8 @@ public:
     const juce::String getProgramName (int) override          { return {}; }
     void changeProgramName (int, const juce::String&) override {}
 
-    // Sauvegarde dans le projet : paramètres + waveform (mode, courbe, points) + taille de la fenêtre.
-    // Ces deux méthodes peuvent être appelées par l'hôte depuis n'importe quel thread (sauf l'audio).
+    // Saved in the project: parameters + waveform (mode, curve, points) + window size.
+    // The host may call these two methods from any thread (except the audio thread).
     void getStateInformation (juce::MemoryBlock& destData) override;
     void setStateInformation (const void* data, int sizeInBytes) override;
 
@@ -55,20 +55,20 @@ public:
     juce::MidiKeyboardState& getKeyboardState() noexcept         { return keyboardState; }
     juce::UndoManager& getUndoManager() noexcept                 { return undoManager; }
 
-    // Waveform éditée. Lecture et écriture protégées par un verrou partagé entre l'interface
-    // et l'hôte, jamais avec le thread audio (qui ne voit que les tables publiées).
+    // Edited waveform. Reads and writes are protected by a lock shared between the UI
+    // and the host, never with the audio thread (which only sees the published tables).
     wavesketch::WaveformState getWaveformState() const;
 
-    // Remplace la waveform sans l'ajouter à l'historique (utilisé pendant un geste à la souris).
+    // Replaces the waveform without adding it to the history (used during a mouse gesture).
     void setWaveformState (const wavesketch::WaveformState& newState);
 
-    // Remplace la waveform en une étape annulable (Ctrl+Z).
+    // Replaces the waveform as one undoable step (Ctrl+Z).
     void applyWaveformChange (const wavesketch::WaveformState& newState, const juce::String& actionName);
 
-    // Termine un geste (trait, déplacement de point...) : l'ensemble devient une seule étape annulable.
+    // Ends a gesture (stroke, point move...): the whole gesture becomes a single undoable step.
     void commitWaveformGesture (const wavesketch::WaveformState& stateBeforeGesture, const juce::String& actionName);
 
-    // Taille de la fenêtre, mémorisée dans le projet (0 = taille par défaut).
+    // Window size, remembered in the project (0 = default size).
     juce::Point<int> getSavedEditorSize() const noexcept { return { editorWidth.load(), editorHeight.load() }; }
     void setSavedEditorSize (juce::Point<int> size) noexcept { editorWidth = size.x; editorHeight = size.y; }
 
@@ -86,8 +86,8 @@ private:
     std::atomic<float>* gainParam = nullptr;
     std::atomic<float>* bendRangeParam = nullptr;
 
-    // Ordre important : le moteur et le thread de calcul utilisent tablePublisher,
-    // ils doivent donc être construits après lui et détruits avant lui.
+    // Order matters: the engine and the builder thread use tablePublisher,
+    // so they must be constructed after it and destroyed before it.
     wavesketch::TablePublisher tablePublisher;
     wavesketch::SynthEngine engine { tablePublisher };
     wavesketch::WavetableBuilder tableBuilder { tablePublisher };
@@ -96,12 +96,12 @@ private:
     mutable juce::CriticalSection waveformLock;
     wavesketch::WaveformState waveformState;
 
-    juce::UndoManager undoManager { 200, 30 }; // au moins 30 étapes, 200 au plus
+    juce::UndoManager undoManager { 200, 30 }; // at least 30 steps, at most 200
     std::atomic<bool> undoHistoryNeedsClearing { false };
 
     std::atomic<int> editorWidth { 0 }, editorHeight { 0 };
 
-    // Clavier virtuel de l'interface : les notes passent vers l'audio par une file sans verrou.
+    // UI virtual keyboard: notes reach the audio thread through a lock-free queue.
     struct KeyboardEvent { std::uint8_t bytes[3]; };
     juce::MidiKeyboardState keyboardState;
     juce::AbstractFifo keyboardFifo { 256 };

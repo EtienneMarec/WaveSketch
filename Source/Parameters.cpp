@@ -11,7 +11,7 @@ namespace
                               : juce::String (seconds, 2) + " s";
     }
 
-    // Saisie au clavier : "250 ms", "0.25", "1.5 s"... (sans unité = secondes)
+    // Keyboard input: "250 ms", "0.25", "1.5 s"... (no unit = seconds)
     float parseSeconds (const juce::String& text)
     {
         const auto value = text.retainCharacters ("0123456789.,-").replaceCharacter (',', '.').getFloatValue();
@@ -22,7 +22,7 @@ namespace
                                                          float minSec, float maxSec, float centreSec, float defaultSec)
     {
         juce::NormalisableRange<float> range (minSec, maxSec);
-        range.setSkewForCentre (centreSec); // plus de précision sur les temps courts
+        range.setSkewForCentre (centreSec); // more precision on short times
 
         return std::make_unique<juce::AudioParameterFloat> (
             juce::ParameterID { id, 1 }, name, range, defaultSec,

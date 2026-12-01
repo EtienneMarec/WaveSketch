@@ -7,7 +7,7 @@ using System.IO;
 using System.Runtime.InteropServices;
 using System.Text;
 
-// Extrait le contour de la feuille de papier d'une photo (fond transparent ou noir).
+// Extracts the outline of the sheet of paper from a photo (transparent or black background).
 public static class PaperOutline
 {
     public static string Analyse (string path, int step, double epsilon, string outHeader)
@@ -22,7 +22,7 @@ public static class PaperOutline
             bmp.UnlockBits (data);
             int stride = data.Stride;
 
-            // Histogramme alpha / luminosité pour savoir comment séparer le fond.
+            // Alpha / brightness histogram, to know how to separate the background.
             long transparent = 0, opaqueDark = 0, opaqueLight = 0;
             for (int y = 0; y < H; y += 4)
                 for (int x = 0; x < W; x += 4)
@@ -33,12 +33,12 @@ public static class PaperOutline
                     else if (r + g + b < 150) opaqueDark++;
                     else opaqueLight++;
                 }
-            sb.AppendLine (string.Format ("image {0}x{1} ; echantillons : transparents={2} sombres={3} clairs={4}", W, H, transparent, opaqueDark, opaqueLight));
+            sb.AppendLine (string.Format ("image {0}x{1}; samples: transparent={2} dark={3} light={4}", W, H, transparent, opaqueDark, opaqueLight));
 
             bool useAlpha = transparent > opaqueDark;
-            sb.AppendLine ("separation par : " + (useAlpha ? "transparence" : "luminosite"));
+            sb.AppendLine ("background separated by: " + (useAlpha ? "transparency" : "brightness"));
 
-            // Grille réduite : une cellule = step x step pixels ; "papier" si la majorité l'est.
+            // Reduced grid: one cell = step x step pixels; "paper" if most of it is.
             int gw = W / step, gh = H / step;
             var mask = new bool[gw, gh];
             for (int gy = 0; gy < gh; gy++)
@@ -57,14 +57,14 @@ public static class PaperOutline
                     mask[gx, gy] = paper * 2 > total;
                 }
 
-            // Plus grande composante connexe (remplissage depuis le centre), trous bouchés.
+            // Largest connected component (flood fill from the centre), holes filled.
             var inside = new bool[gw, gh];
             var queue = new Queue<int>();
             int sx = gw / 2, sy = gh / 2;
-            // cherche un départ "papier" près du centre
+            // look for a "paper" starting point near the centre
             for (int r = 0; r < 50 && !mask[sx, sy]; r++) { sx = gw / 2 + r; }
             queue.Enqueue (sy * gw + sx); inside[sx, sy] = true;
-            // En mode luminosité, l'encre noire est à l'intérieur : on remplit plutôt l'extérieur.
+            // In brightness mode the black ink is inside: fill the outside instead.
             if (!useAlpha)
             {
                 var outside = new bool[gw, gh];
@@ -94,14 +94,14 @@ public static class PaperOutline
                 }
             }
 
-            // Boîte englobante
+            // Bounding box
             int minX = gw, minY = gh, maxX = 0, maxY = 0, count = 0;
             for (int y = 0; y < gh; y++) for (int x = 0; x < gw; x++)
                 if (inside[x, y]) { count++; minX = Math.Min (minX, x); maxX = Math.Max (maxX, x); minY = Math.Min (minY, y); maxY = Math.Max (maxY, y); }
-            sb.AppendLine (string.Format ("feuille : {0} cellules, boite px = x {1}..{2}, y {3}..{4} (rapport L/H = {5:F3})",
+            sb.AppendLine (string.Format ("sheet: {0} cells, px box = x {1}..{2}, y {3}..{4} (W/H ratio = {5:F3})",
                 count, minX * step, (maxX + 1) * step, minY * step, (maxY + 1) * step, (double) (maxX - minX + 1) / (maxY - minY + 1)));
 
-            // Suivi du contour extérieur (voisinage de Moore).
+            // Trace the outer outline (Moore neighbourhood).
             Func<int, int, bool> at = (x, y) => x >= 0 && y >= 0 && x < gw && y < gh && inside[x, y];
             int startX = -1, startY = -1;
             for (int y = 0; y < gh && startX < 0; y++) for (int x = 0; x < gw; x++) if (inside[x, y]) { startX = x; startY = y; break; }
@@ -119,12 +119,12 @@ public static class PaperOutline
                 }
                 if (!found || (cx == startX && cy == startY && contour.Count > 2)) break;
             }
-            sb.AppendLine ("contour : " + contour.Count + " points avant simplification");
+            sb.AppendLine ("outline: " + contour.Count + " points before simplification");
 
             var simplified = Simplify (contour, epsilon);
-            sb.AppendLine ("apres simplification (epsilon " + epsilon + " cellule) : " + simplified.Count + " points");
+            sb.AppendLine ("after simplification (epsilon " + epsilon + " cell): " + simplified.Count + " points");
 
-            // Plus grand rectangle (aligné) entièrement dans la feuille : méthode des histogrammes.
+            // Largest (axis-aligned) rectangle entirely inside the sheet: histogram method.
             var heights = new int[gw];
             int bestArea = 0, bx = 0, by = 0, bw = 0, bh = 0;
             for (int y = 0; y < gh; y++)
@@ -147,16 +147,16 @@ public static class PaperOutline
 
             double bwid = maxX - minX + 1, bhei = maxY - minY + 1;
             sb.AppendLine (string.Format (CultureInfo.InvariantCulture,
-                "plus grand rectangle interieur (normalise) : x {0:F3} y {1:F3} w {2:F3} h {3:F3}",
+                "largest inner rectangle (normalised): x {0:F3} y {1:F3} w {2:F3} h {3:F3}",
                 (bx - minX) / bwid, (by - minY) / bhei, bw / bwid, bh / bhei));
 
-            // En-tête C++
+            // C++ header
             var h2 = new StringBuilder();
-            h2.AppendLine ("// Généré à partir de la photo du croquis (contour de la feuille déchirée).");
-            h2.AppendLine ("// Coordonnées normalisées dans la boîte englobante de la feuille : x et y de 0 à 1.");
-            h2.AppendLine (string.Format (CultureInfo.InvariantCulture, "constexpr float kSheetAspectRatio = {0:F4}f; // largeur / hauteur", bwid / bhei));
+            h2.AppendLine ("// Generated from the photo of the sketch (outline of the torn sheet).");
+            h2.AppendLine ("// Coordinates normalised in the bounding box of the sheet: x and y from 0 to 1.");
+            h2.AppendLine (string.Format (CultureInfo.InvariantCulture, "constexpr float kSheetAspectRatio = {0:F4}f; // width / height", bwid / bhei));
             h2.AppendLine (string.Format (CultureInfo.InvariantCulture,
-                "constexpr float kSheetInnerRect[4] = {{ {0:F4}f, {1:F4}f, {2:F4}f, {3:F4}f }}; // plus grand rectangle dans la feuille (x, y, l, h)",
+                "constexpr float kSheetInnerRect[4] = {{ {0:F4}f, {1:F4}f, {2:F4}f, {3:F4}f }}; // largest rectangle inside the sheet (x, y, w, h)",
                 (bx - minX) / bwid, (by - minY) / bhei, bw / bwid, bh / bhei));
             h2.AppendLine ("constexpr float kSheetOutline[][2] = {");
             foreach (var p in simplified)

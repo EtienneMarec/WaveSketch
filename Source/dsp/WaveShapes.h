@@ -13,8 +13,8 @@ enum class BasicShape
     square
 };
 
-// Génère une période de forme de base. Toutes commencent à 0 en montant,
-// sauf le carré qui démarre directement en haut.
+// Generates one period of a basic shape. They all start at 0 going up,
+// except the square, which starts straight at the top.
 WaveformData makeBasicShape (BasicShape shape);
 
 } // namespace wavesketch

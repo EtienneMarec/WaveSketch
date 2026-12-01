@@ -6,14 +6,14 @@
 namespace wavesketch
 {
 
-// Coefficients de l'enveloppe, calculés une fois par bloc et partagés par toutes les voix.
+// Envelope coefficients, computed once per block and shared by every voice.
 struct EnvelopeParams
 {
-    float attackIncrement = 1.0f; // montée linéaire par échantillon
-    float decayCoef = 0.0f;       // facteur de rapprochement exponentiel vers le sustain
-    float sustain = 1.0f;         // niveau de maintien (0..1)
-    float sustainSmoothing = 1.0f; // vitesse à laquelle le niveau suit un changement de sustain
-    float releaseCoef = 0.0f;     // facteur de décroissance exponentielle
+    float attackIncrement = 1.0f; // linear rise per sample
+    float decayCoef = 0.0f;       // exponential approach factor towards the sustain level
+    float sustain = 1.0f;         // sustain level (0..1)
+    float sustainSmoothing = 1.0f; // how fast the level follows a change of sustain
+    float releaseCoef = 0.0f;     // exponential decay factor
 
     static EnvelopeParams compute (double sampleRate, float attackSec, float decaySec,
                                    float sustainLevel, float releaseSec) noexcept
@@ -25,21 +25,21 @@ struct EnvelopeParams
 
         EnvelopeParams p;
         p.attackIncrement = static_cast<float> (1.0 / samples (attackSec));
-        // Decay : l'écart au sustain est divisé par 1000 (-60 dB) en `decaySec` secondes.
+        // Decay: the distance to the sustain level is divided by 1000 (-60 dB) in `decaySec` seconds.
         p.decayCoef = static_cast<float> (std::exp (std::log (1.0e-3) / samples (decaySec)));
         p.sustain = std::clamp (sustainLevel, 0.0f, 1.0f);
-        // ~10 ms pour suivre un changement de sustain : évite un clic quand on l'automatise.
+        // ~10 ms to follow a change of sustain: avoids a click when it is automated.
         p.sustainSmoothing = static_cast<float> (1.0 - std::exp (-1.0 / samples (0.01f)));
-        // Release : le niveau tombe à 1/10000 (-80 dB) en `releaseSec` secondes.
+        // Release: the level falls to 1/10000 (-80 dB) in `releaseSec` seconds.
         p.releaseCoef = static_cast<float> (std::exp (std::log (1.0e-4) / samples (releaseSec)));
         return p;
     }
 };
 
-// Enveloppe ADSR (Attack, Decay, Sustain, Release) : fait varier le volume d'une note
-// dans le temps. Attaque linéaire, decay et release exponentiels (plus naturels à l'oreille).
-// Chaque étape part du niveau actuel : relancer une note ou changer un réglage ne crée
-// jamais de saut brusque du volume, donc jamais de clic.
+// ADSR envelope (Attack, Decay, Sustain, Release): shapes the volume of a note over time.
+// Linear attack, exponential decay and release (more natural to the ear).
+// Every stage starts from the current level: retriggering a note or changing a setting never
+// makes the volume jump, so it never clicks.
 class Envelope
 {
 public:

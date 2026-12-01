@@ -11,20 +11,20 @@ using namespace wavesketch::i18n;
 class LanguageTests final : public juce::UnitTest
 {
 public:
-    LanguageTests() : juce::UnitTest ("Langues (FR / EN) et themes", "WaveSketch") {}
+    LanguageTests() : juce::UnitTest ("Languages (FR / EN) and themes", "WaveSketch") {}
 
     void runTest() override
     {
-        beginTest ("Chaque texte existe en francais et en anglais");
+        beginTest ("Every text exists in French and in English");
         for (int i = 0; i < static_cast<int> (Text::count); ++i)
         {
             const auto fr = translate (static_cast<Text> (i), Language::french);
             const auto en = translate (static_cast<Text> (i), Language::english);
-            expect (fr.isNotEmpty(), "texte francais manquant : " + juce::String (i));
-            expect (en.isNotEmpty(), "texte anglais manquant : " + juce::String (i));
+            expect (fr.isNotEmpty(), "missing French text: " + juce::String (i));
+            expect (en.isNotEmpty(), "missing English text: " + juce::String (i));
         }
 
-        beginTest ("Traductions distinctes et parametres {name} conserves");
+        beginTest ("Distinct translations and {name} parameters kept");
         expectEquals (translate (Text::undo, Language::french), juce::String ("Annuler"));
         expectEquals (translate (Text::undo, Language::english), juce::String ("Undo"));
         for (auto t : { Text::undoTooltipWithAction, Text::redoTooltipWithAction, Text::actionShape,
@@ -34,12 +34,12 @@ public:
         for (auto lang : { Language::french, Language::english })
             expect (translate (Text::errorCannotWrite, lang).contains ("{file}"));
 
-        beginTest ("Langue et theme memorises ; theme papier par defaut");
+        beginTest ("Language and theme remembered; paper theme by default");
         {
             const auto file = juce::File::createTempFile (".settings");
             {
                 UiSettings settings (file);
-                expect (settings.getTheme() == theme::ThemeId::paper); // thème principal
+                expect (settings.getTheme() == theme::ThemeId::paper); // main theme
                 settings.setLanguage (Language::french);
                 settings.setLanguage (Language::english);
                 settings.setTheme (theme::ThemeId::dark);
@@ -55,7 +55,7 @@ public:
                 UiSettings reloaded (file);
                 expect (reloaded.getLanguage() == Language::french);
                 expect (reloaded.getTheme() == theme::ThemeId::paper);
-                reloaded.setLanguage (Language::english, false); // non enregistrés
+                reloaded.setLanguage (Language::english, false); // not saved
                 reloaded.setTheme (theme::ThemeId::dark, false);
             }
             UiSettings reloaded (file);
@@ -64,7 +64,7 @@ public:
             file.deleteFile();
         }
 
-        beginTest ("Police manuscrite en deux fichiers : lettres dans la 1re, chiffres et symboles dans la 2de");
+        beginTest ("Handwritten font in two files: letters in the 1st, digits and symbols in the 2nd");
         {
             juce::SharedResourcePointer<UiResources> resources;
             expect (resources->handTypeface != nullptr);
@@ -82,7 +82,7 @@ public:
                 expectEquals (familyFor (text), juce::String (UiResources::handSymbolsFamily), text);
         }
 
-        beginTest ("L'interface s'ouvre dans les deux langues et les deux themes");
+        beginTest ("The UI opens in both languages and both themes");
         {
             juce::SharedResourcePointer<UiSettings> shared;
             const auto previousLanguage = shared->getLanguage();
@@ -97,7 +97,7 @@ public:
                     std::unique_ptr<juce::AudioProcessorEditor> editor (processor.createEditorAndMakeActive());
                     expect (editor != nullptr);
 
-                    // Le bouton "Annuler" / "Undo" porte bien le texte de la langue choisie.
+                    // The "Annuler" / "Undo" button does carry the text of the chosen language.
                     bool found = false;
                     for (auto* child : editor->getChildren())
                         if (auto* button = dynamic_cast<juce::TextButton*> (child))
@@ -106,7 +106,7 @@ public:
 
                     expect (theme::paletteOf (*editor).id == themeId);
 
-                    // Rendu complet de la fenêtre (vérifie qu'aucun tracé ne plante).
+                    // Full render of the window (checks that no drawing code crashes).
                     const auto image = editor->createComponentSnapshot (editor->getLocalBounds());
                     expect (image.isValid());
                 }

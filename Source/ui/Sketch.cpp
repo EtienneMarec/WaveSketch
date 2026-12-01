@@ -12,7 +12,7 @@ namespace
     constexpr float twoPi = juce::MathConstants<float>::twoPi;
     constexpr float pi = juce::MathConstants<float>::pi;
 
-    // Bruit doux et déterministe : somme de quelques sinus aux phases tirées de la graine.
+    // Soft, deterministic noise: sum of a few sines with phases drawn from the seed.
     struct Noise
     {
         explicit Noise (juce::uint32 seed)
@@ -36,7 +36,7 @@ namespace
         float phase[3] {}, frequency[3] {};
     };
 
-    // Relie les points par des courbes douces (milieux + courbes quadratiques).
+    // Joins the points with smooth curves (midpoints + quadratic curves).
     void addSmoothCurve (juce::Path& path, const std::vector<juce::Point<float>>& points)
     {
         if (points.size() < 2)
@@ -72,13 +72,13 @@ juce::Path line (juce::Point<float> a, juce::Point<float> b, juce::uint32 seed, 
     const auto direction = delta / length;
     const juce::Point<float> normal { -direction.y, direction.x };
 
-    // Un trait à main levée dépasse souvent un peu (ou s'arrête juste avant) aux extrémités.
+    // A freehand stroke often overshoots a little (or stops just short) at the ends.
     const float startExtension = (random.nextFloat() * 1.3f - 0.3f) * overshoot;
     const float endExtension = (random.nextFloat() * 1.3f - 0.3f) * overshoot;
     const auto start = a - direction * startExtension;
     const auto end = b + direction * endExtension;
 
-    // Léger « ventre » sur toute la longueur + petit tremblement.
+    // Slight "belly" along the whole length + a small wobble.
     const float bow = (random.nextFloat() - 0.5f) * wobble * 1.6f;
     const Noise noise (seed);
     const float amplitude = juce::jmin (wobble, length * 0.03f + 0.3f);
@@ -126,7 +126,7 @@ juce::Path ellipse (juce::Rectangle<float> area, juce::uint32 seed, float wobble
     const auto centre = area.getCentre();
     const float rx = area.getWidth() * 0.5f, ry = area.getHeight() * 0.5f;
 
-    // Un seul geste qui fait un peu plus d'un tour et finit légèrement à côté de son départ.
+    // A single gesture going a little more than one turn and ending slightly off its start.
     const float startAngle = random.nextFloat() * twoPi;
     const float sweep = twoPi + 0.15f + random.nextFloat() * 0.25f;
     const float drift = 0.015f + random.nextFloat() * 0.02f;
@@ -193,7 +193,7 @@ void hatch (juce::Graphics& g, const juce::Path& shape, juce::uint32 seed, float
 
 juce::Image paperTexture()
 {
-    // Gardée par les ressources partagées de l'interface (voir UiResources.h).
+    // Kept alive by the shared UI resources (see UiResources.h).
     return juce::SharedResourcePointer<UiResources>()->paperTexture;
 }
 

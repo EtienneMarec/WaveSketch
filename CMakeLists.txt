@@ -1,8 +1,8 @@
 cmake_minimum_required(VERSION 3.22)
 
-# Runtime C++ de MSVC lié en statique (/MT) : le plugin n'a pas besoin du
-# "Visual C++ Redistributable" sur le PC de destination.
-# Doit être défini avant project() pour s'appliquer à toutes les cibles, JUCE compris.
+# MSVC C++ runtime linked statically (/MT): the plugin does not need the
+# "Visual C++ Redistributable" on the target PC.
+# Must be set before project() to apply to every target, JUCE included.
 set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 
 project(WaveSketch VERSION 0.1.0 LANGUAGES C CXX)
@@ -15,9 +15,9 @@ if(NOT CMAKE_SIZEOF_VOID_P EQUAL 8)
 endif()
 
 # --- JUCE ---------------------------------------------------------------------
-# Récupéré automatiquement à la configuration, figé sur une version précise.
-# Pour éviter le téléchargement, on peut pointer vers une copie locale avec
-#   -DFETCHCONTENT_SOURCE_DIR_JUCE=C:/chemin/vers/JUCE
+# Fetched automatically at configure time, pinned to an exact version.
+# To avoid the download, point to a local copy with
+#   -DFETCHCONTENT_SOURCE_DIR_JUCE=C:/path/to/JUCE
 include(FetchContent)
 set(FETCHCONTENT_UPDATES_DISCONNECTED ON)
 FetchContent_Declare(JUCE
@@ -42,12 +42,12 @@ juce_add_plugin(WaveSketch
     IS_MIDI_EFFECT              FALSE
     EDITOR_WANTS_KEYBOARD_FOCUS TRUE
     VST3_CATEGORIES             "Instrument" "Synth"
-    # Pas de copie automatique dans C:\Program Files\Common Files\VST3 :
-    # ce dossier est protégé et exigerait de compiler en administrateur.
+    # No automatic copy into C:\Program Files\Common Files\VST3:
+    # that folder is protected and would require building as administrator.
     COPY_PLUGIN_AFTER_BUILD     FALSE)
 
-# Tout le code du plugin, compilé dans le plugin ET dans les tests (qui vérifient aussi
-# la sauvegarde/restauration du processeur complet).
+# All the plugin code, compiled into the plugin AND into the tests (which also check
+# saving/restoring the complete processor).
 set(WAVESKETCH_SOURCES
     Source/dsp/Wavetable.cpp
     Source/dsp/WaveShapes.cpp
@@ -69,12 +69,12 @@ set(WAVESKETCH_SOURCES
 
 target_sources(WaveSketch PRIVATE ${WAVESKETCH_SOURCES})
 
-# Version autonome : notre propre application (fenêtre sans bord, seule la feuille est visible)
-# à la place de celle fournie par JUCE.
+# Standalone app: our own application (borderless window, only the sheet is visible)
+# instead of the one provided by JUCE.
 target_sources(WaveSketch PRIVATE Source/StandaloneApp.cpp)
 target_compile_definitions(WaveSketch PUBLIC JUCE_USE_CUSTOM_PLUGIN_STANDALONE_APP=1)
 
-# Ressources intégrées dans le plugin (aucun fichier à installer à côté) : la police manuscrite.
+# Resources embedded in the plugin (no file to install next to it): the handwritten font.
 juce_add_binary_data(WaveSketchData
     HEADER_NAME BinaryData.h
     NAMESPACE   BinaryData
@@ -89,7 +89,7 @@ target_compile_definitions(WaveSketch
         JUCE_USE_CURL=0
         JUCE_VST3_CAN_REPLACE_VST2=0)
 
-# Les fichiers source sont en UTF-8 (accents dans les textes de l'interface).
+# Source files are UTF-8 (accents in the UI texts).
 target_compile_options(WaveSketch PRIVATE $<$<CXX_COMPILER_ID:MSVC>:/utf-8>)
 
 target_link_libraries(WaveSketch
@@ -103,7 +103,7 @@ target_link_libraries(WaveSketch
         juce::juce_recommended_warning_flags)
 
 # --- Tests --------------------------------------------------------------------
-# Programme console qui vérifie la logique audio. Lancé par build.bat via CTest.
+# Console program that checks the audio logic. Run by build.bat through CTest.
 enable_testing()
 
 juce_add_console_app(WaveSketchTests PRODUCT_NAME "WaveSketchTests")

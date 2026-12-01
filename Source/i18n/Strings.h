@@ -2,9 +2,9 @@
 
 #include <juce_core/juce_core.h>
 
-// Traduction de l'interface : français et anglais.
-// Les noms des paramètres automatisables (Attack, Volume...) restent identiques dans les deux
-// langues : l'hôte (Ableton) les enregistre dans les projets et ils ne doivent pas changer.
+// UI translation: French and English.
+// The names of the automatable parameters (Attack, Volume...) are the same in both
+// languages: the host (Ableton) saves them in projects and they must not change.
 namespace wavesketch::i18n
 {
 
@@ -52,11 +52,11 @@ enum class Text
     count
 };
 
-// Texte dans la langue demandée. Les textes contenant {name} ou {file} se complètent avec
+// Text in the requested language. Texts containing {name} or {file} are completed with
 // juce::String::replace().
 juce::String translate (Text, Language);
 
-// Langue par défaut : celle de Windows si c'est le français, sinon l'anglais.
+// Default language: the Windows language if it is French, otherwise English.
 Language getSystemLanguage();
 
 } // namespace wavesketch::i18n

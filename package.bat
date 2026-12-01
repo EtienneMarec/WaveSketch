@@ -1,12 +1,12 @@
 @echo off
-rem Compile WaveSketch en Release puis prépare une archive à distribuer dans dist\.
-rem Ne copie rien dans C:\Program Files : pas besoin des droits administrateur.
+rem Builds WaveSketch in Release, then prepares an archive to distribute in dist\.
+rem Copies nothing into C:\Program Files: no administrator rights needed.
 setlocal
 cd /d "%~dp0"
 
 call "%~dp0build.bat" || goto :error
 
-rem Version lue dans CMakeLists.txt : project(WaveSketch VERSION x.y.z)
+rem Version read from CMakeLists.txt: project(WaveSketch VERSION x.y.z)
 for /f "usebackq delims=" %%v in (`powershell -NoProfile -Command "(Select-String -Path CMakeLists.txt -Pattern 'project\(WaveSketch VERSION ([0-9.]+)').Matches[0].Groups[1].Value"`) do set "VERSION=%%v"
 if "%VERSION%"=="" goto :error
 
@@ -25,10 +25,10 @@ copy /y "packaging\INSTALLATION.txt" "%OUT%\" >nul || goto :error
 powershell -NoProfile -Command "Compress-Archive -Path '%OUT%\*' -DestinationPath '%OUT%.zip' -Force" || goto :error
 
 echo.
-echo Archive prete : %~dp0%OUT%.zip
+echo Archive ready: %~dp0%OUT%.zip
 exit /b 0
 
 :error
 echo.
-echo *** Echec de la creation de l'archive ***
+echo *** Failed to create the archive ***
 exit /b 1

@@ -6,7 +6,7 @@ int renderSnapshots (const juce::File& folder);
 
 namespace
 {
-    // Par défaut, JUCE envoie les messages de test au débogueur Windows : on les affiche dans la console.
+    // By default, JUCE sends test messages to the Windows debugger: show them in the console instead.
     class ConsoleTestRunner final : public juce::UnitTestRunner
     {
         void logMessage (const juce::String& message) override
@@ -16,11 +16,11 @@ namespace
     };
 }
 
-// Lance tous les tests de la catégorie "WaveSketch" et renvoie 1 en cas d'échec (pour CTest).
-// Avec "--snapshots <dossier>", produit à la place des captures de l'interface.
+// Runs every test in the "WaveSketch" category and returns 1 on failure (for CTest).
+// With "--snapshots <folder>", renders screenshots of the UI instead.
 int main (int argc, char* argv[])
 {
-    // Le processeur et l'éditeur ont besoin du "message thread" de JUCE : ce thread principal en tient lieu.
+    // The processor and the editor need JUCE's "message thread": this main thread plays that role.
     juce::ScopedJuceInitialiser_GUI juceInitialiser;
 
     if (argc >= 3 && juce::String (argv[1]) == "--snapshots")
@@ -38,6 +38,6 @@ int main (int argc, char* argv[])
     }
 
     std::cout << "\n" << runner.getNumResults() << " tests, "
-              << passes << " verifications reussies, " << failures << " echec(s).\n";
+              << passes << " checks passed, " << failures << " failure(s).\n";
     return failures == 0 && passes > 0 ? 0 : 1;
 }

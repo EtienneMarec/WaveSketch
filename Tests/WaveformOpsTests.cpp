@@ -11,11 +11,11 @@ using namespace wavesketch;
 class WaveformOpsTests final : public juce::UnitTest
 {
 public:
-    WaveformOpsTests() : juce::UnitTest ("Operations de dessin", "WaveSketch") {}
+    WaveformOpsTests() : juce::UnitTest ("Drawing operations", "WaveSketch") {}
 
     void runTest() override
     {
-        beginTest ("Trait main levee : aucun trou entre deux positions eloignees");
+        beginTest ("Freehand stroke: no gap between two distant positions");
         {
             WaveformData data {};
             data.fill (0.9f);
@@ -26,7 +26,7 @@ public:
             expectEquals (data[301], 0.9f);
         }
 
-        beginTest ("Trait de droite a gauche et valeurs bornees");
+        beginTest ("Right-to-left stroke and clamped values");
         {
             WaveformData data {};
             ops::drawLine (data, 50.0f, 3.0f, 10.0f, -3.0f);
@@ -36,14 +36,14 @@ public:
                 expect (data[(size_t) i] >= -1.0f && data[(size_t) i] <= 1.0f);
         }
 
-        beginTest ("Trait plus court qu'un echantillon");
+        beginTest ("Stroke shorter than one sample");
         {
             WaveformData data {};
             ops::drawLine (data, 20.2f, 0.7f, 20.4f, 0.7f);
             expectEquals (data[20], 0.7f);
         }
 
-        beginTest ("Indices hors table ignores sans plantage");
+        beginTest ("Out-of-table indices ignored without crashing");
         {
             WaveformData data {};
             ops::drawLine (data, -500.0f, 0.2f, 99999.0f, 0.2f);
@@ -51,7 +51,7 @@ public:
             expectEquals (data[kTableSize - 1], 0.2f);
         }
 
-        beginTest ("Inversion de phase");
+        beginTest ("Phase inversion");
         {
             auto data = makeBasicShape (BasicShape::saw);
             const auto original = data;
@@ -60,7 +60,7 @@ public:
                 expectEquals (data[i], -original[i]);
         }
 
-        beginTest ("Lissage : adoucit les sauts, garde la moyenne, presque neutre sur un sinus");
+        beginTest ("Smoothing: softens jumps, keeps the mean, almost neutral on a sine");
         {
             auto square = makeBasicShape (BasicShape::square);
             double meanBefore = 0.0, meanAfter = 0.0;
@@ -82,7 +82,7 @@ public:
                 expectWithinAbsoluteError (sine[i], original[i], 0.01f);
         }
 
-        beginTest ("Construction en arriere-plan puis publication");
+        beginTest ("Background build then publication");
         {
             TablePublisher publisher;
             {

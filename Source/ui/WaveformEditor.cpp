@@ -7,7 +7,7 @@ using namespace wavesketch;
 
 namespace
 {
-    constexpr float kPaddingX = 30.0f; // place pour les repères « 0 » et « T » à gauche et à droite
+    constexpr float kPaddingX = 30.0f; // room for the "0" and "T" marks on the left and right
     constexpr float kPaddingY = 16.0f;
     constexpr float kPointRadius = 5.5f;
     constexpr float kPointHitRadius = 10.0f;
@@ -28,7 +28,7 @@ WaveformEditor::~WaveformEditor()
 
 void WaveformEditor::changeListenerCallback (juce::ChangeBroadcaster*)
 {
-    // Pendant un geste, c'est la copie locale qui fait foi.
+    // During a gesture, the local copy is authoritative.
     if (gestureActive)
         return;
 
@@ -122,7 +122,7 @@ void WaveformEditor::mouseDown (const juce::MouseEvent& e)
         }
         else if (state.points.size() < static_cast<size_t> (WaveformState::kMaxPoints))
         {
-            // Nouveau point à la position du clic, inséré à sa place (les points restent triés).
+            // New point at the click position, inserted in its place (the points stay sorted).
             const ControlPoint newPoint { xToPhase (e.position.x), yToValue (e.position.y) };
             auto points = state.points;
             points.push_back (newPoint);
@@ -147,7 +147,7 @@ void WaveformEditor::mouseDown (const juce::MouseEvent& e)
     beginGesture();
     gestureName = language->tr (i18n::Text::actionDraw);
 
-    // Un simple clic modifie la largeur d'un pixel autour du curseur.
+    // A simple click changes one pixel's width around the cursor.
     const float index = xToIndex (e.position.x);
     const float value = yToValue (e.position.y);
     const float halfPixel = 0.5f * static_cast<float> (kTableSize) / juce::jmax (1.0f, getPlotArea().getWidth());
@@ -216,7 +216,7 @@ void WaveformEditor::mouseDoubleClick (const juce::MouseEvent& e)
 //==============================================================================
 void WaveformEditor::freehandDrawTo (juce::Point<float> position)
 {
-    // Interpolation entre la position précédente et la nouvelle : pas de trou si la souris va vite.
+    // Interpolation between the previous and the new position: no gap if the mouse moves fast.
     const float index = xToIndex (position.x);
     const float value = yToValue (position.y);
     ops::drawLine (state.samples, lastIndex, lastValue, index, value);
@@ -231,7 +231,7 @@ void WaveformEditor::movePoint (int index, juce::Point<float> position)
     auto points = state.points;
     const auto i = static_cast<size_t> (index);
 
-    // Un point ne peut pas dépasser ses voisins : l'ordre reste le même pendant tout le déplacement.
+    // A point cannot pass its neighbours: the order stays the same throughout the move.
     const float minX = i > 0 ? points[i - 1].x + kMinPointGap : 0.0f;
     const float maxX = i + 1 < points.size() ? points[i + 1].x - kMinPointGap : 1.0f - kMinPointGap;
 
@@ -277,12 +277,12 @@ void WaveformEditor::paint (juce::Graphics& g)
 
     if (p.handDrawn)
     {
-        // Le cadre du croquis : un carré au feutre épais, dont les coins se croisent.
+        // The sketch frame: a thick felt-pen square whose corners cross.
         g.setColour (p.ink);
         sketch::stroke (g, sketch::rectangle (area.expanded (3.0f), sketch::seedFrom ("waveform-frame"), 1.6f, 6.0f), 2.8f);
     }
 
-    // Repères « 0 » (ligne du zéro, à gauche) et « T » (fin de la période, à droite).
+    // "0" mark (zero line, on the left) and "T" mark (end of the period, on the right).
     g.setColour (p.handDrawn ? p.ink : p.textDim);
     g.setFont (theme::titleFont (p, 18.0f));
     g.drawText ("0", juce::Rectangle<float> (0.0f, area.getCentreY() - 12.0f, area.getX() - 6.0f, 24.0f),
@@ -291,14 +291,14 @@ void WaveformEditor::paint (juce::Graphics& g)
                                              bounds.getRight() - area.getRight() - 6.0f, 24.0f),
                 juce::Justification::centredLeft);
 
-    // Aide discrète en haut à gauche, rappelant les gestes du mode actuel.
+    // Discreet hint at the top left, reminding the gestures of the current mode.
     const auto hint = language->tr (state.mode == EditMode::points ? i18n::Text::hintPoints : i18n::Text::hintFreehand);
     const auto hintFont = p.handDrawn ? theme::handFont (14.5f) : theme::uiFont (14.0f);
     const float hintWidth = juce::GlyphArrangement::getStringWidth (hintFont, hint) + 14.0f;
     const auto hintArea = juce::Rectangle<float> (area.getX() + 6.0f, area.getY() + 6.0f,
                                                   juce::jmin (hintWidth, area.getWidth() - 12.0f), p.handDrawn ? 28.0f : 23.0f);
 
-    g.setColour ((p.handDrawn ? p.background : p.panel).withAlpha (0.85f)); // la courbe ne gêne pas la lecture
+    g.setColour ((p.handDrawn ? p.background : p.panel).withAlpha (0.85f)); // the curve doesn't hinder reading
     g.fillRoundedRectangle (hintArea, 4.0f);
     g.setColour (p.textDim);
     g.setFont (hintFont);
@@ -310,7 +310,7 @@ void WaveformEditor::paintGrid (juce::Graphics& g, juce::Rectangle<float> area, 
     const float midY = area.getCentreY();
     const float halfHeight = area.getHeight() * 0.5f;
 
-    // 16 divisions horizontales (traits plus marqués aux quarts), repères à ±0,5 et ±1.
+    // 16 horizontal divisions (stronger lines at the quarters), marks at ±0.5 and ±1.
     for (int i = 0; i <= 16; ++i)
     {
         g.setColour (i % 4 == 0 ? p.gridStrong : p.grid);
@@ -326,7 +326,7 @@ void WaveformEditor::paintGrid (juce::Graphics& g, juce::Rectangle<float> area, 
 
     if (p.handDrawn)
     {
-        // Ligne du zéro en pointillés, comme sur le croquis.
+        // Dashed zero line, as on the sketch.
         const auto zero = sketch::line ({ area.getX(), midY }, { area.getRight(), midY }, sketch::seedFrom ("zero-line"), 0.8f, 0.0f);
         juce::Path dashed;
         const float dashes[] = { 7.0f, 7.0f };
@@ -346,8 +346,8 @@ void WaveformEditor::paintCurve (juce::Graphics& g, juce::Rectangle<float> area,
     const float midY = area.getCentreY();
     const float halfHeight = area.getHeight() * 0.5f;
 
-    // Un sommet par pixel environ (min et max des échantillons de la colonne) : la courbe garde
-    // ses détails fins, et le tracé reste léger même pendant un dessin rapide.
+    // About one vertex per pixel (min and max of the samples in the column): the curve keeps
+    // its fine details, and the stroke stays light even during fast drawing.
     const int columns = juce::jlimit (2, kTableSize, juce::roundToInt (area.getWidth()));
     juce::Path curve;
 
@@ -370,7 +370,7 @@ void WaveformEditor::paintCurve (juce::Graphics& g, juce::Rectangle<float> area,
             continue;
         }
 
-        // Plusieurs échantillons dans la colonne : on garde le premier, le min, le max, dans l'ordre.
+        // Several samples in the column: keep the first, the min and the max, in order.
         int lo = start, hi = start;
         for (int i = start; i < end; ++i)
         {
@@ -387,7 +387,7 @@ void WaveformEditor::paintCurve (juce::Graphics& g, juce::Rectangle<float> area,
                            state.samples[static_cast<size_t> (i)], false);
     }
 
-    addVertex (area.getRight(), state.samples[0], false); // retour au début : la période boucle
+    addVertex (area.getRight(), state.samples[0], false); // back to the start: the period loops
 
     juce::Path fill (curve);
     fill.lineTo (area.getRight(), midY);
@@ -413,7 +413,7 @@ void WaveformEditor::paintPoints (juce::Graphics& g, const theme::Palette& p) co
 
         if (p.handDrawn)
         {
-            // Petit rond au stylo rouge, rempli quand on le survole.
+            // Small red-pen circle, filled when hovered.
             g.setColour (highlighted ? p.points.withAlpha (0.45f) : p.background);
             g.fillEllipse (disc);
             g.setColour (p.points);

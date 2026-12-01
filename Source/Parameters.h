@@ -2,8 +2,8 @@
 
 #include <juce_audio_processors/juce_audio_processors.h>
 
-// Identifiants des paramètres automatisables. Ils sont enregistrés dans les projets Ableton :
-// ne jamais les renommer une fois le plugin distribué.
+// IDs of the automatable parameters. They are saved in Ableton projects:
+// never rename them once the plugin has been distributed.
 namespace wavesketch::params
 {
     inline constexpr const char* attack    = "attack";

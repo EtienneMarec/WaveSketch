@@ -12,7 +12,7 @@ namespace
 {
     constexpr int kLanguageGroup = 1002;
 
-    // Dossier proposé par les boîtes de dialogue : le dernier utilisé, sinon Documents\WaveSketch.
+    // Folder offered by the file dialogs: the last one used, otherwise Documents\WaveSketch.
     juce::File& lastWaveformFolder()
     {
         static juce::File folder;
@@ -32,7 +32,7 @@ namespace
         lastWaveformFolder() = file.getParentDirectory();
     }
 
-    // Place une rangée de boutons collés les uns aux autres (bords communs sans arrondi).
+    // Lays out a row of buttons stuck together (shared edges without rounding).
     void layoutButtonRow (juce::Rectangle<int>& row, std::initializer_list<juce::Button*> buttons, int width, bool fromLeft)
     {
         const int count = static_cast<int> (buttons.size());
@@ -67,7 +67,7 @@ WaveSketchEditor::WaveSketchEditor (WaveSketchProcessor& p)
 {
     setLookAndFeel (&lookAndFeel);
 
-    // --- Langue (FR / EN) et thème ---
+    // --- Language (FR / EN) and theme ---
     for (auto* b : { &frenchButton, &englishButton })
     {
         b->setClickingTogglesState (true);
@@ -82,10 +82,10 @@ WaveSketchEditor::WaveSketchEditor (WaveSketchProcessor& p)
         settings->setTheme (settings->getTheme() == theme::ThemeId::paper ? theme::ThemeId::dark : theme::ThemeId::paper);
     });
 
-    // --- Mode d'édition : le crayon entouré, en haut à droite comme sur le croquis ---
+    // --- Editing mode: the circled pencil, top right as on the sketch ---
     addButton (modeButton, [this] { toggleMode(); });
 
-    // --- Presets et fichiers ---
+    // --- Presets and files ---
     presetBox.onChange = [this]
     {
         const int index = presetBox.getSelectedId() - 1;
@@ -105,7 +105,7 @@ WaveSketchEditor::WaveSketchEditor (WaveSketchProcessor& p)
     addButton (undoButton, [this] { audioProcessor.getUndoManager().undo(); });
     addButton (redoButton, [this] { audioProcessor.getUndoManager().redo(); });
 
-    // --- Formes de base et outils ---
+    // --- Basic shapes and tools ---
     const auto addShape = [this] (juce::TextButton& button, Text name, BasicShape shape)
     {
         addButton (button, [this, shape, name]
@@ -146,7 +146,7 @@ WaveSketchEditor::WaveSketchEditor (WaveSketchProcessor& p)
 
     addAndMakeVisible (waveformEditor);
 
-    // --- Réglages (noms identiques en français et en anglais) ---
+    // --- Settings (same names in French and English) ---
     addKnob (attackKnob,  params::attack,    "Attack");
     addKnob (decayKnob,   params::decay,     "Decay");
     addKnob (sustainKnob, params::sustain,   "Sustain");
@@ -164,15 +164,15 @@ WaveSketchEditor::WaveSketchEditor (WaveSketchProcessor& p)
     settings->addChangeListener (this);
     applyLanguage();
 
-    // À lire avant setResizeLimits(), qui redimensionne déjà la fenêtre (et donc écrase la taille mémorisée).
+    // Must be read before setResizeLimits(), which already resizes the window (and so overwrites the saved size).
     const auto saved = audioProcessor.getSavedEditorSize();
 
     setWantsKeyboardFocus (true);
     setResizable (true, true);
     setResizeLimits (kMinWidth, kMinHeight, kMaxWidth, kMaxHeight);
-    getConstrainer()->setFixedAspectRatio (sheet::kSheetAspectRatio); // la feuille ne se déforme jamais
+    getConstrainer()->setFixedAspectRatio (sheet::kSheetAspectRatio); // the sheet is never distorted
 
-    // La hauteur se déduit de la largeur, pour garder les proportions de la feuille.
+    // The height is derived from the width, to keep the proportions of the sheet.
     const int width = saved.x >= kMinWidth ? juce::jmin (saved.x, kMaxWidth) : kDefaultWidth;
     setSize (width, juce::roundToInt (static_cast<float> (width) / sheet::kSheetAspectRatio));
 
@@ -185,7 +185,7 @@ WaveSketchEditor::~WaveSketchEditor()
     audioProcessor.getUndoManager().removeChangeListener (this);
     audioProcessor.removeChangeListener (this);
 
-    // Évite une note bloquée si la fenêtre se ferme pendant qu'une touche est enfoncée.
+    // Avoids a stuck note if the window closes while a key is held down.
     audioProcessor.getKeyboardState().allNotesOff (1);
     setLookAndFeel (nullptr);
 }
@@ -193,7 +193,7 @@ WaveSketchEditor::~WaveSketchEditor()
 //==============================================================================
 void WaveSketchEditor::addKnob (Knob& knob, const juce::String& paramId, const juce::String& name)
 {
-    knob.slider.setName (paramId); // chaque potentiomètre a ainsi son propre tracé « à la main »
+    knob.slider.setName (paramId); // so that each knob gets its own "hand-drawn" stroke
     knob.slider.setTextBoxStyle (juce::Slider::TextBoxBelow, false, 96, 22);
     knob.slider.setRotaryParameters (juce::degreesToRadians (225.0f), juce::degreesToRadians (495.0f), true);
     knob.slider.setDoubleClickReturnValue (true, audioProcessor.getParameters().getParameter (paramId)->convertFrom0to1 (
@@ -273,8 +273,8 @@ void WaveSketchEditor::applyTheme()
         k->label.setColour (juce::Label::textColourId, p.text);
     }
 
-    // Les couleurs des éléments déjà créés (zones de valeur des potentiomètres...) sont recalculées,
-    // et la mise en page refaite (en thème papier, l'interface se place à l'intérieur de la feuille).
+    // Colours of the existing elements (knob value boxes...) are recomputed,
+    // and the layout redone (in the paper theme, the UI sits inside the sheet).
     sendLookAndFeelChange();
     resized();
     repaint();
@@ -316,7 +316,7 @@ void WaveSketchEditor::updateButtonStates()
     const bool pointsMode = audioProcessor.getWaveformState().mode == EditMode::points;
     modeButton.setIcon (pointsMode ? IconButton::Icon::points : IconButton::Icon::pencil);
     modeButton.setTooltip (tr (pointsMode ? Text::modeSwitchToFreehand : Text::modeSwitchToPoints));
-    smoothButton.setEnabled (! pointsMode); // en mode points, la courbe est déjà lisse
+    smoothButton.setEnabled (! pointsMode); // in points mode the curve is already smooth
 
     auto& undo = audioProcessor.getUndoManager();
     undoButton.setEnabled (undo.canUndo());
@@ -443,9 +443,9 @@ void WaveSketchEditor::paint (juce::Graphics& g)
 
     if (p.handDrawn)
     {
-        // La feuille déchirée de la photo, à l'identique, sur le noir du fond de la photo (dans un
-        // logiciel de musique) ou sur rien du tout (fenêtre sans bord de la version autonome) ;
-        // puis le grand cadre au feutre du croquis autour de l'interface.
+        // The torn sheet from the photo, exactly as it is, on the black of the photo background (in a
+        // DAW) or on nothing at all (borderless window of the standalone app);
+        // then the big felt-pen frame of the sketch around the UI.
         const auto& paper = sheetPath;
 
         if (borderless)
@@ -466,7 +466,7 @@ void WaveSketchEditor::paint (juce::Graphics& g)
         sketch::stroke (g, sketch::rectangle (getContentArea().toFloat().expanded (11.0f),
                                               sketch::seedFrom ("outer-frame"), 1.8f, 7.0f), 2.4f);
 
-        // Titre encadré, en haut à gauche.
+        // Boxed title, top left.
         sketch::stroke (g, sketch::rectangle (titleArea.toFloat(), sketch::seedFrom ("title-box"), 1.4f, 5.0f), 2.4f);
         g.setFont (theme::handFont (28.0f));
         g.drawText ("WaveSketch", titleArea.reduced (12, 0).withTrimmedBottom (2), juce::Justification::centredLeft);
@@ -474,7 +474,7 @@ void WaveSketchEditor::paint (juce::Graphics& g)
         g.setFont (theme::uiFont (11.5f));
         g.drawText (version, titleArea.reduced (6, 3), juce::Justification::bottomRight);
 
-        // Étiquette « waveform » au-dessus de la zone de dessin, comme sur le croquis.
+        // "waveform" label above the drawing area, as on the sketch.
         g.setColour (p.ink);
         g.setFont (theme::handFont (19.0f));
         g.drawText (tr (Text::labelWaveform), waveformLabelArea, juce::Justification::bottomLeft);
@@ -505,7 +505,7 @@ void WaveSketchEditor::paintOverChildren (juce::Graphics& g)
 
     if (p.handDrawn)
     {
-        // Contour du clavier au feutre (dessiné par-dessus les touches).
+        // Felt-pen outline of the keyboard (drawn over the keys).
         g.setColour (p.ink);
         sketch::stroke (g, sketch::rectangle (keyboard.getBounds().toFloat(), sketch::seedFrom ("keyboard"), 1.2f, 4.0f), 2.2f);
     }
@@ -526,9 +526,9 @@ void WaveSketchEditor::layoutKnobGroup (juce::Rectangle<int> area, std::initiali
 
 juce::Rectangle<int> WaveSketchEditor::getContentArea() const
 {
-    // Thème papier : à l'intérieur de la feuille (plus grand rectangle qu'elle contient), en laissant
-    // la place au cadre au feutre. Thème sombre : toute la fenêtre (moins une bande pour les boutons
-    // de fenêtre dans la version autonome sans bord).
+    // Paper theme: inside the sheet (largest rectangle it contains), leaving room for
+    // the felt-pen frame. Dark theme: the whole window (minus a strip for the window
+    // buttons in the borderless standalone app).
     if (lookAndFeel.getPalette().handDrawn)
         return sheet::innerRect (getLocalBounds().toFloat()).reduced (22.0f).toNearestInt();
 
@@ -537,8 +537,8 @@ juce::Rectangle<int> WaveSketchEditor::getContentArea() const
 
 bool WaveSketchEditor::hitTest (int x, int y)
 {
-    // Fenêtre sans bord en thème papier : seule la feuille réagit à la souris. Un clic à côté
-    // traverse la fenêtre et atteint ce qui se trouve derrière, comme si elle n'existait pas.
+    // Borderless window in the paper theme: only the sheet reacts to the mouse. A click next to it
+    // goes through the window and reaches whatever is behind, as if it did not exist.
     if (borderless && lookAndFeel.getPalette().handDrawn)
         return sheetPath.contains (static_cast<float> (x), static_cast<float> (y));
 
@@ -558,13 +558,13 @@ void WaveSketchEditor::enableBorderlessWindow (WindowControls controls)
     addButton (minimiseButton, [this] { if (windowControls.minimise) windowControls.minimise(); });
     addButton (closeButton,    [this] { if (windowControls.close) windowControls.close(); });
 
-    // Coin de redimensionnement dessiné sur la feuille (celui de JUCE tomberait hors du papier).
+    // Resize corner drawn on the sheet (JUCE's one would fall outside the paper).
     setResizable (true, false);
     getConstrainer()->setFixedAspectRatio (sheet::kSheetAspectRatio);
     sheetResizer = std::make_unique<juce::ResizableCornerComponent> (this, getConstrainer());
     addAndMakeVisible (*sheetResizer);
 
-    // Le papier lui-même sert de poignée pour déplacer la fenêtre.
+    // The paper itself is the handle used to move the window.
     setMouseCursor (juce::MouseCursor::DraggingHandCursor);
 
     applyLanguage();
@@ -588,7 +588,7 @@ void WaveSketchEditor::resized()
         {
             if (paper)
             {
-                // Dans la partie vide en haut de la feuille, au-dessus du cadre.
+                // In the empty part at the top of the sheet, above the frame.
                 const juce::Point<float> centre { bounds.getWidth() * (0.44f + 0.065f * static_cast<float> (index)),
                                                   bounds.getHeight() * 0.11f };
                 b->setBounds (juce::Rectangle<int> (size, size).withCentre (centre.toInt()));
@@ -608,7 +608,7 @@ void WaveSketchEditor::resized()
     auto area = getContentArea();
     const int contentHeight = area.getHeight();
 
-    // En-tête : titre encadré, langue et thème à gauche ; le crayon entouré à droite (comme le croquis).
+    // Header: boxed title, language and theme on the left; the circled pencil on the right (as on the sketch).
     auto header = area.removeFromTop (50);
     titleArea = header.removeFromLeft (210);
     header.removeFromLeft (14);
@@ -618,9 +618,9 @@ void WaveSketchEditor::resized()
     themeButton.setBounds (header.removeFromLeft (44).withSizeKeepingCentre (44, 44));
     modeButton.setBounds (header.removeFromRight (52).withSizeKeepingCentre (52, 52));
 
-    // Bas : clavier, puis réglages
+    // Bottom: keyboard, then settings
     keyboard.setBounds (area.removeFromBottom (juce::jlimit (48, 84, contentHeight * 11 / 100)));
-    // 50 touches blanches entre C0 et C7 : le clavier occupe toute la largeur.
+    // 50 white keys between C0 and C7: the keyboard fills the whole width.
     keyboard.setKeyWidth (juce::jmax (9.0f, static_cast<float> (keyboard.getWidth()) / 50.0f));
     area.removeFromBottom (12);
 
@@ -633,7 +633,7 @@ void WaveSketchEditor::resized()
     area.removeFromBottom (12);
     area.removeFromTop (8);
 
-    // Milieu : zone de dessin plutôt carrée à gauche (comme sur le croquis), boutons en colonne à droite.
+    // Middle: rather square drawing area on the left (as on the sketch), buttons in a column on the right.
     const int maxDrawingWidth = juce::roundToInt (static_cast<float> (area.getHeight()) * 1.35f) + 60;
     const int columnWidth = juce::jlimit (200, 340, area.getWidth() - maxDrawingWidth - 18);
     auto column = area.removeFromRight (columnWidth);
@@ -642,8 +642,8 @@ void WaveSketchEditor::resized()
     waveformLabelArea = area.removeFromTop (28).withTrimmedLeft (30);
     waveformEditor.setBounds (area);
 
-    // Colonne de droite : rangées de boutons réparties sur la hauteur de la zone de dessin.
-    column.removeFromTop (28); // aligné sur le haut de la zone de dessin
+    // Right column: rows of buttons spread over the height of the drawing area.
+    column.removeFromTop (28); // aligned with the top of the drawing area
     constexpr int rowCount = 7;
     const int rowHeight = juce::jlimit (28, 38, (column.getHeight() - (rowCount - 1) * 6) / rowCount);
     const int gap = juce::jlimit (6, 22, (column.getHeight() - rowCount * rowHeight) / (rowCount - 1));

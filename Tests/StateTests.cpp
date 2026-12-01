@@ -24,25 +24,25 @@ namespace
 class PointCurveTests final : public juce::UnitTest
 {
 public:
-    PointCurveTests() : juce::UnitTest ("Mode points", "WaveSketch") {}
+    PointCurveTests() : juce::UnitTest ("Points mode", "WaveSketch") {}
 
     void runTest() override
     {
-        beginTest ("La courbe passe exactement par les points");
+        beginTest ("The curve goes exactly through the points");
         {
             const auto state = examplePointsState();
             for (const auto& p : state.points)
                 expectWithinAbsoluteError (state.samples[(size_t) std::lround (p.x * kTableSize)], p.y, 1.0e-6f);
         }
 
-        beginTest ("Aucun depassement entre les points (courbe monotone)");
+        beginTest ("No overshoot between the points (monotone curve)");
         {
             const auto state = examplePointsState();
             for (float v : state.samples)
                 expect (v >= -1.0f && v <= 0.9f + 1.0e-6f);
         }
 
-        beginTest ("Courbe periodique : la fin rejoint le debut");
+        beginTest ("Periodic curve: the end joins the start");
         {
             const auto state = examplePointsState();
             expectLessThan (std::abs (state.samples[kTableSize - 1] - state.samples[0]), 0.01f);
@@ -52,7 +52,7 @@ public:
             expectLessThan (maxStep, 0.02f);
         }
 
-        beginTest ("Deux points suffisent, un seul ou aucun ne plante pas");
+        beginTest ("Two points are enough, one or none does not crash");
         {
             const auto two = WaveformState::fromPoints ({ { 0.1f, 1.0f }, { 0.6f, -1.0f } });
             expectEquals ((int) two.points.size(), 2);
@@ -65,7 +65,7 @@ public:
             expectEquals (none[100], 0.0f);
         }
 
-        beginTest ("Nettoyage des points : tri, doublons, valeurs invalides");
+        beginTest ("Point cleanup: sorting, duplicates, invalid values");
         {
             const float nan = std::numeric_limits<float>::quiet_NaN();
             const auto pts = sanitisePoints ({ { 0.7f, 0.2f }, { 0.1f, 5.0f }, { 0.7f, 0.9f }, { nan, 0.0f }, { -3.0f, -0.5f } });
@@ -75,7 +75,7 @@ public:
             expect (pts[0].x < pts[1].x && pts[1].x < pts[2].x);
         }
 
-        beginTest ("Passage en mode points depuis un dessin");
+        beginTest ("Switching to points mode from a drawing");
         {
             const auto sine = WaveformState::fromSamples (makeBasicShape (BasicShape::sine));
             const auto asPoints = sine.withMode (EditMode::points);
@@ -84,12 +84,12 @@ public:
             for (size_t i = 0; i < sine.samples.size(); ++i)
                 expectWithinAbsoluteError (asPoints.samples[i], sine.samples[i], 0.03f);
 
-            // Aller-retour sans modification : les points sont conservés tels quels.
+            // Round trip without changes: the points are kept as they are.
             const auto back = asPoints.withMode (EditMode::freehand).withMode (EditMode::points);
             expect (back == asPoints);
         }
 
-        beginTest ("Presets integres valides");
+        beginTest ("Valid built-in presets");
         for (const auto& preset : getBuiltInPresets())
         {
             float peak = 0.0f;
@@ -110,11 +110,11 @@ public:
 class StateTests final : public juce::UnitTest
 {
 public:
-    StateTests() : juce::UnitTest ("Sauvegarde et restauration", "WaveSketch") {}
+    StateTests() : juce::UnitTest ("Save and restore", "WaveSketch") {}
 
     void runTest() override
     {
-        beginTest ("Serialisation de la waveform : restauration au bit pres");
+        beginTest ("Waveform serialisation: bit-exact restore");
         {
             auto state = examplePointsState();
             state.samples[17] = 0.123456789f;
@@ -124,10 +124,10 @@ public:
             expect (*restored == state);
         }
 
-        beginTest ("Donnees de waveform invalides refusees");
+        beginTest ("Invalid waveform data rejected");
         {
             auto tree = examplePointsState().toValueTree();
-            tree.setProperty ("samples", "n'importe quoi", nullptr);
+            tree.setProperty ("samples", "garbage", nullptr);
             expect (! WaveformState::fromValueTree (tree).has_value());
 
             std::vector<float> wrongSize (100, 0.0f);
@@ -139,10 +139,10 @@ public:
             tree.setProperty ("samples", juce::MemoryBlock (withNan.data(), sizeof (withNan)).toBase64Encoding(), nullptr);
             expect (! WaveformState::fromValueTree (tree).has_value());
 
-            expect (! WaveformState::fromValueTree (juce::ValueTree ("AUTRE")).has_value());
+            expect (! WaveformState::fromValueTree (juce::ValueTree ("OTHER")).has_value());
         }
 
-        beginTest ("Fichier .wavesketch : ecriture puis relecture");
+        beginTest (".wavesketch file: write then read back");
         {
             const auto file = juce::File::createTempFile (kWaveformFileExtension);
             const auto state = examplePointsState();
@@ -153,17 +153,17 @@ public:
             expect (loaded.has_value() && *loaded == state);
             expect (error == FileError::none);
 
-            file.replaceWithText ("ceci n'est pas du XML");
+            file.replaceWithText ("this is not XML");
             expect (! loadWaveformFile (file, error).has_value());
             expect (error == FileError::notXml);
 
-            file.replaceWithText ("<AUTRE/>");
+            file.replaceWithText ("<OTHER/>");
             expect (! loadWaveformFile (file, error).has_value());
             expect (error == FileError::invalidWaveform);
             file.deleteFile();
         }
 
-        beginTest ("Projet : parametres + waveform + taille de fenetre restaures a l'identique");
+        beginTest ("Project: parameters + waveform + window size restored identically");
         {
             WaveSketchProcessor original;
             const float values[] = { 0.37f, 0.61f, 0.25f, 0.83f, 0.42f, 0.5f };
@@ -189,9 +189,9 @@ public:
 
             juce::MemoryBlock savedAgain;
             restored.getStateInformation (savedAgain);
-            expect (saved == savedAgain, "sauvegarder l'etat restaure doit redonner exactement les memes octets");
+            expect (saved == savedAgain, "saving the restored state must give exactly the same bytes");
 
-            // À l'ouverture de l'interface : la fenêtre reprend sa taille et affiche la waveform restaurée.
+            // When the UI opens: the window gets its size back and shows the restored waveform.
             std::unique_ptr<juce::AudioProcessorEditor> editor (restored.createEditorAndMakeActive());
             expect (editor != nullptr);
             expectEquals (editor->getWidth(), 1128);
@@ -200,7 +200,7 @@ public:
             expect (restored.getWaveformState() == state);
         }
 
-        beginTest ("Donnees de projet corrompues : aucun plantage, etat conserve");
+        beginTest ("Corrupted project data: no crash, state kept");
         {
             WaveSketchProcessor processor;
             const auto before = processor.getWaveformState();
@@ -215,13 +215,13 @@ public:
 
             juce::MemoryBlock valid;
             processor.getStateInformation (valid);
-            processor.setStateInformation (valid.getData(), (int) valid.getSize() / 2); // tronqué
+            processor.setStateInformation (valid.getData(), (int) valid.getSize() / 2); // truncated
             processor.setStateInformation (nullptr, 0);
 
             expect (processor.getWaveformState() == before);
         }
 
-        beginTest ("Ancien format (parametres seuls) toujours lisible");
+        beginTest ("Old format (parameters only) still readable");
         {
             WaveSketchProcessor processor;
             auto tree = processor.getParameters().copyState();
@@ -240,7 +240,7 @@ public:
 class UndoTests final : public juce::UnitTest
 {
 public:
-    UndoTests() : juce::UnitTest ("Annuler / retablir", "WaveSketch") {}
+    UndoTests() : juce::UnitTest ("Undo / redo", "WaveSketch") {}
 
     void runTest() override
     {
@@ -250,9 +250,9 @@ public:
         const auto square = WaveformState::fromSamples (makeBasicShape (BasicShape::square));
         const auto saw = WaveformState::fromSamples (makeBasicShape (BasicShape::saw));
 
-        beginTest ("Chaque modification est une etape");
-        processor.applyWaveformChange (square, "carre");
-        processor.applyWaveformChange (saw, "scie");
+        beginTest ("Each change is one step");
+        processor.applyWaveformChange (square, "square");
+        processor.applyWaveformChange (saw, "saw");
         undo.undo();
         expect (processor.getWaveformState() == square);
         undo.undo();
@@ -260,7 +260,7 @@ public:
         undo.redo();
         expect (processor.getWaveformState() == square);
 
-        beginTest ("Un geste complet (plusieurs mouvements) = une seule etape");
+        beginTest ("A complete gesture (several movements) = a single step");
         {
             const auto before = processor.getWaveformState();
             auto live = before;
@@ -269,7 +269,7 @@ public:
                 live.samples[(size_t) (i * 10)] = 0.5f;
                 processor.setWaveformState (live);
             }
-            processor.commitWaveformGesture (before, "trait");
+            processor.commitWaveformGesture (before, "stroke");
             expect (processor.getWaveformState() == live);
             undo.undo();
             expect (processor.getWaveformState() == before);
@@ -277,15 +277,15 @@ public:
             expect (processor.getWaveformState() == live);
         }
 
-        beginTest ("Une modification sans effet n'ajoute pas d'etape");
+        beginTest ("A change with no effect does not add a step");
         {
             undo.beginNewTransaction();
-            processor.applyWaveformChange (processor.getWaveformState(), "rien");
-            processor.commitWaveformGesture (processor.getWaveformState(), "rien");
+            processor.applyWaveformChange (processor.getWaveformState(), "nothing");
+            processor.commitWaveformGesture (processor.getWaveformState(), "nothing");
             expectEquals (undo.getNumActionsInCurrentTransaction(), 0);
         }
 
-        beginTest ("Charger un projet vide l'historique");
+        beginTest ("Loading a project clears the history");
         {
             juce::MemoryBlock data;
             processor.getStateInformation (data);

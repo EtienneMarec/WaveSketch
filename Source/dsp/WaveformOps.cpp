@@ -24,7 +24,7 @@ void drawLine (WaveformData& data, float index0, float value0, float index1, flo
 
     if (first > last)
     {
-        // Les deux positions tombent entre deux échantillons : on modifie le plus proche.
+        // Both positions fall between two samples: change the closest one.
         data[static_cast<size_t> (std::lround (index1))] = value1;
         return;
     }

@@ -4,12 +4,12 @@
 
 #include "UiResources.h"
 
-// Apparence de l'interface. Deux thèmes :
-//  - papier (thème principal) : schéma « dessiné à la main », encre noire sur papier, d'après
-//    le croquis d'origine du plugin ;
-//  - sombre : l'interface sombre et épurée d'origine.
-// Tout est dessiné en vectoriel (aucune image bitmap à part le grain du papier), donc l'affichage
-// reste net quelle que soit la mise à l'échelle de Windows (125 %, 150 %...).
+// Look of the UI. Two themes:
+//  - paper (main theme): "hand-drawn" diagram, black ink on paper, based on
+//    the original sketch of the plugin;
+//  - dark: the original dark, minimal UI.
+// Everything is vector-drawn (no bitmap image except the paper grain), so the display
+// stays sharp whatever the Windows display scaling (125 %, 150 %...).
 namespace wavesketch::theme
 {
 
@@ -22,34 +22,34 @@ enum class ThemeId
 struct Palette
 {
     ThemeId id;
-    bool handDrawn;          // tracés tremblés + police manuscrite
-    juce::Colour background;  // fond de la fenêtre
-    juce::Colour panel;       // fond des panneaux
-    juce::Colour panelRaised; // boutons, menus, info-bulles
-    juce::Colour outline;     // contours (thème sombre)
-    juce::Colour ink;         // encre des traits (thème papier)
+    bool handDrawn;          // shaky strokes + handwritten font
+    juce::Colour background;  // window background
+    juce::Colour panel;       // panel background
+    juce::Colour panelRaised; // buttons, menus, tooltips
+    juce::Colour outline;     // outlines (dark theme)
+    juce::Colour ink;         // stroke ink (paper theme)
     juce::Colour text;
     juce::Colour textDim;
-    juce::Colour accent;      // potentiomètres, éléments actifs
-    juce::Colour highlight;   // bouton enfoncé (surligneur en thème papier)
-    juce::Colour curve;       // courbe de la waveform
-    juce::Colour points;      // points de contrôle
+    juce::Colour accent;      // knobs, active elements
+    juce::Colour highlight;   // pressed button (highlighter in the paper theme)
+    juce::Colour curve;       // waveform curve
+    juce::Colour points;      // control points
     juce::Colour grid, gridStrong, zeroLine;
     juce::Colour whiteKey, blackKey;
 };
 
 const Palette& getPalette (ThemeId);
 
-// Palette du LookAndFeel qui dessine ce composant (thème papier si ce n'est pas le nôtre).
+// Palette of the LookAndFeel drawing this component (paper theme if it is not ours).
 const Palette& paletteOf (juce::Component&);
 
-// Police manuscrite des titres, boutons et étiquettes (dessinée à la main, intégrée au plugin).
+// Handwritten font for titles, buttons and labels (drawn by hand, embedded in the plugin).
 juce::Font handFont (float height);
 
-// Police nette, pour les valeurs chiffrées et les info-bulles (lisible même en petit).
+// Clean font, for numeric values and tooltips (readable even when small).
 juce::Font uiFont (float height, bool bold = false);
 
-// Police des textes « de titre » selon le thème (manuscrite ou nette).
+// Font for "title" texts depending on the theme (handwritten or clean).
 juce::Font titleFont (const Palette&, float height, bool bold = false);
 
 class LookAndFeel final : public juce::LookAndFeel_V4
@@ -84,7 +84,7 @@ public:
 private:
     void applyColours();
 
-    // Garde la police et la texture en vie tant que l'interface existe (voir UiResources.h).
+    // Keeps the font and the texture alive as long as the UI exists (see UiResources.h).
     juce::SharedResourcePointer<UiResources> resources;
     const Palette* palette;
 };

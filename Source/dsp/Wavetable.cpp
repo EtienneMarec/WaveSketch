@@ -21,19 +21,19 @@ std::unique_ptr<WavetableSet> WavetableSet::create (const WaveformData& waveform
 
     const juce::dsp::FFT fft (kFftOrder);
 
-    // 1. Spectre de la waveform : spectrum[2k] et spectrum[2k + 1] = partie réelle et imaginaire
-    //    de l'harmonique k (k = 0 .. 1024).
+    // 1. Spectrum of the waveform: spectrum[2k] and spectrum[2k + 1] = real and imaginary parts
+    //    of harmonic k (k = 0 .. 1024).
     std::vector<float> spectrum (2 * kTableSize, 0.0f);
     std::copy (waveform.begin(), waveform.end(), spectrum.begin());
     fft.performRealOnlyForwardTransform (spectrum.data(), true);
 
-    // 2. Retrait du DC : l'harmonique 0 est la valeur moyenne de la courbe.
-    //    Un décalage permanent n'est pas audible mais gaspille de la marge et peut provoquer des clics.
+    // 2. DC removal: harmonic 0 is the average value of the curve.
+    //    A permanent offset is not audible but wastes headroom and can cause clicks.
     spectrum[0] = 0.0f;
     spectrum[1] = 0.0f;
 
-    // 3. Une table par octave : on garde les harmoniques 1..maxHarmonic, on efface les autres,
-    //    puis FFT inverse pour revenir à une forme d'onde.
+    // 3. One table per octave: keep harmonics 1..maxHarmonic, clear the others,
+    //    then inverse FFT to get back to a waveform.
     std::vector<float> work (2 * kTableSize);
 
     for (int level = 0; level < kNumBandLimitedLevels; ++level)
@@ -48,14 +48,14 @@ std::unique_ptr<WavetableSet> WavetableSet::create (const WaveformData& waveform
                    set->tables.begin() + static_cast<std::ptrdiff_t> (level) * kTableSize);
     }
 
-    // 4. Normalisation : le pic de la version la plus riche est ramené à 1. Le même gain est
-    //    appliqué à toutes les octaves pour que le volume reste constant d'une note à l'autre.
+    // 4. Normalisation: the peak of the richest version is brought to 1. The same gain is
+    //    applied to every octave so the volume stays constant from one note to the next.
     const auto level0 = set->tables.begin();
     float peak = 0.0f;
     std::for_each (level0, level0 + kTableSize, [&peak] (float v) { peak = std::max (peak, std::abs (v)); });
 
-    // Gain plafonné à +40 dB : un dessin quasiment plat reste discret au lieu de faire
-    // ressortir à plein volume des irrégularités invisibles.
+    // Gain capped at +40 dB: an almost flat drawing stays quiet instead of bringing
+    // invisible irregularities up to full volume.
     constexpr float maxGain = 100.0f;
     set->normalisationGain = peak > 1.0e-6f ? std::min (1.0f / peak, maxGain) : 0.0f;
 

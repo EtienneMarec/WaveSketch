@@ -7,7 +7,7 @@ namespace wavesketch
 
 namespace
 {
-    // Chaque voix est atténuée pour laisser de la marge quand plusieurs notes s'additionnent.
+    // Each voice is attenuated to leave headroom when several notes add up.
     constexpr float kVoiceGain = 0.25f;
 }
 
@@ -19,7 +19,7 @@ SynthEngine::SynthEngine (TablePublisher& p)
 
 SynthEngine::~SynthEngine()
 {
-    // Le thread audio est arrêté à ce stade : on peut libérer directement.
+    // The audio thread has stopped at this point: we can free directly.
     delete current;
     delete previous;
     delete waitingToRetire;
@@ -55,7 +55,7 @@ void SynthEngine::handleMidi (const std::uint8_t* data, int numBytes) noexcept
         return;
 
     const int status = data[0];
-    if (status < 0x80 || status >= 0xf0) // ignore les SysEx et messages système
+    if (status < 0x80 || status >= 0xf0) // ignore SysEx and system messages
         return;
 
     const int type = status & 0xf0;
@@ -68,7 +68,7 @@ void SynthEngine::handleMidi (const std::uint8_t* data, int numBytes) noexcept
             if (d2 > 0)
                 noteOn (d1, static_cast<float> (d2) / 127.0f);
             else
-                noteOff (d1); // note on avec vélocité 0 = note off
+                noteOff (d1); // note on with velocity 0 = note off
             break;
 
         case 0x80:
@@ -84,7 +84,7 @@ void SynthEngine::handleMidi (const std::uint8_t* data, int numBytes) noexcept
 
         case 0xe0:
         {
-            const int value = (d2 << 7) | d1; // 0..16383, centre à 8192
+            const int value = (d2 << 7) | d1; // 0..16383, centre at 8192
             pitchWheel = static_cast<float> (value - 8192) / 8192.0f;
             break;
         }
@@ -100,7 +100,7 @@ Voice* SynthEngine::findVoiceToStart() noexcept
         if (! voice.isActive())
             return &voice;
 
-    // Vol de voix : on sacrifie d'abord la note relâchée la plus discrète...
+    // Voice stealing: first sacrifice the quietest released note...
     Voice* best = nullptr;
     for (auto& voice : voices)
         if (voice.isReleasing() && (best == nullptr || voice.getLevel() < best->getLevel()))
@@ -109,7 +109,7 @@ Voice* SynthEngine::findVoiceToStart() noexcept
     if (best != nullptr)
         return best;
 
-    // ...sinon la note la plus ancienne.
+    // ...otherwise the oldest note.
     best = &voices.front();
     for (auto& voice : voices)
         if (voice.getOrder() < best->getOrder())
@@ -169,8 +169,8 @@ void SynthEngine::acquireNewTables() noexcept
     if (waitingToRetire != nullptr && publisher.retire (waitingToRetire))
         waitingToRetire = nullptr;
 
-    // On n'accepte une nouvelle waveform qu'une fois le fondu précédent terminé :
-    // les modifications rapides (dessin continu) sont regroupées naturellement.
+    // A new waveform is only accepted once the previous crossfade has finished:
+    // fast edits (continuous drawing) are grouped together naturally.
     if (previous != nullptr || waitingToRetire != nullptr)
         return;
 
@@ -178,7 +178,7 @@ void SynthEngine::acquireNewTables() noexcept
     {
         if (current == nullptr || getNumActiveVoices() == 0)
         {
-            // Rien ne sonne : inutile de faire un fondu.
+            // Nothing is sounding: no need for a crossfade.
             if (current != nullptr && ! publisher.retire (current))
                 waitingToRetire = current;
 

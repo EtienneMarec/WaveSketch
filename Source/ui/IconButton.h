@@ -7,19 +7,19 @@
 namespace wavesketch
 {
 
-// Bouton rond avec une icône dessinée (comme le crayon entouré du croquis d'origine).
+// Round button with a drawn icon (like the circled pencil of the original sketch).
 class IconButton final : public juce::Button
 {
 public:
     enum class Icon
     {
-        pencil, // mode main levée
-        points, // mode points
-        moon,     // passer au thème sombre
-        paper,    // passer au thème papier
-        settings, // réglages audio / MIDI (version autonome)
-        minimise, // réduire la fenêtre (version autonome)
-        close     // fermer (version autonome)
+        pencil, // freehand mode
+        points, // points mode
+        moon,     // switch to the dark theme
+        paper,    // switch to the paper theme
+        settings, // audio / MIDI settings (standalone app)
+        minimise, // minimise the window (standalone app)
+        close     // close (standalone app)
     };
 
     explicit IconButton (const juce::String& name) : juce::Button (name) {}

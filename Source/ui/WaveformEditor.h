@@ -4,12 +4,12 @@
 #include "ui/Theme.h"
 #include "ui/UiSettings.h"
 
-// Grande zone de dessin : affiche une période de la waveform et permet de la modifier à la souris.
-//  - Mode main levée : on dessine directement la courbe.
-//  - Mode points : clic = ajouter un point (et le déplacer), glisser = déplacer,
-//    clic droit ou double-clic sur un point = le supprimer.
-// Chaque mouvement envoie la nouvelle waveform au processeur (calcul en arrière-plan, puis fondu
-// côté audio, donc sans clic). Un geste complet (de l'appui au relâchement) = une étape d'annulation.
+// Large drawing area: shows one period of the waveform and lets you edit it with the mouse.
+//  - Freehand mode: you draw the curve directly.
+//  - Points mode: click = add a point (and move it), drag = move,
+//    right-click or double-click on a point = delete it.
+// Every movement sends the new waveform to the processor (computed in the background, then
+// crossfaded on the audio side, so no click). A complete gesture (from press to release) = one undo step.
 class WaveformEditor final : public juce::Component,
                              private juce::ChangeListener
 {
@@ -47,7 +47,7 @@ private:
 
     WaveSketchProcessor& audioProcessor;
     juce::SharedResourcePointer<wavesketch::UiSettings> language;
-    wavesketch::WaveformState state; // copie affichée (fait foi pendant un geste)
+    wavesketch::WaveformState state; // displayed copy (authoritative during a gesture)
 
     bool gestureActive = false;
     wavesketch::WaveformState stateBeforeGesture;

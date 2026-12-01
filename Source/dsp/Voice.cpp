@@ -7,8 +7,8 @@ namespace wavesketch
 
 namespace
 {
-    constexpr double kFadeSeconds = 0.003;      // durée du fondu lors d'un vol de voix
-    constexpr double kLevelFadeSeconds = 0.005; // durée du fondu lors d'un changement d'octave de table
+    constexpr double kFadeSeconds = 0.003;      // fade duration when a voice is stolen
+    constexpr double kLevelFadeSeconds = 0.005; // fade duration when the table octave changes
 
     double noteToFrequency (double note) noexcept
     {
@@ -41,7 +41,7 @@ void Voice::start (int midiNote, float velocity, std::uint64_t newOrder) noexcep
 
     if (isActive())
     {
-        // La voix sonne encore : on la fait taire en douceur, puis la nouvelle note démarre.
+        // The voice is still sounding: silence it smoothly, then the new note starts.
         hasPendingNote = true;
         pendingReleased = false;
         pendingVelocity = velocity;
@@ -58,7 +58,7 @@ void Voice::begin (int midiNote, float velocity) noexcept
     soundingNote = midiNote;
     velocityGain = velocity;
     phase = 0.0;
-    level = -1; // choisi au prochain updatePitch, sans fondu
+    level = -1; // chosen on the next updatePitch, without a crossfade
     levelFade = 1.0f;
     envelope.reset();
     envelope.noteOn();

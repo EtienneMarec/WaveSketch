@@ -1,6 +1,6 @@
 @echo off
-rem Compile WaveSketch en Release (VST3 + Standalone) et lance les tests.
-rem Ne copie rien dans C:\Program Files : pas besoin des droits administrateur.
+rem Builds WaveSketch in Release (VST3 + Standalone) and runs the tests.
+rem Copies nothing into C:\Program Files: no administrator rights needed.
 setlocal
 cd /d "%~dp0"
 
@@ -17,12 +17,12 @@ if exist build\CTestTestfile.cmake (
 )
 
 echo.
-echo Build termine.
+echo Build finished.
 echo VST3       : %~dp0build\WaveSketch_artefacts\Release\VST3\WaveSketch.vst3
 echo Standalone : %~dp0build\WaveSketch_artefacts\Release\Standalone\WaveSketch.exe
 exit /b 0
 
 :error
 echo.
-echo *** Echec du build (code %errorlevel%) ***
+echo *** Build failed (code %errorlevel%) ***
 exit /b 1

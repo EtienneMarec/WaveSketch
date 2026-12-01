@@ -5,23 +5,23 @@
 namespace wavesketch
 {
 
-// Ressources graphiques partagées : la police manuscrite et le grain du papier.
+// Shared graphics resources: the handwritten font and the paper grain.
 //
-// À utiliser via juce::SharedResourcePointer<UiResources> : elles sont créées à l'ouverture de
-// la première fenêtre du plugin et libérées (sur le message thread) à la fermeture de la dernière.
-// Surtout pas dans des variables « static » : celles-ci seraient détruites pendant le déchargement
-// de la DLL du plugin, moment où libérer une police Windows (DirectWrite) peut bloquer l'hôte.
+// To be used through juce::SharedResourcePointer<UiResources>: they are created when the
+// first plugin window opens and released (on the message thread) when the last one closes.
+// Never in "static" variables: those would be destroyed while the plugin DLL is being
+// unloaded, a moment when releasing a Windows font (DirectWrite) can hang the host.
 struct UiResources
 {
     UiResources();
 
-    // Police dessinée à la main, en deux fichiers (75 caractères maximum chacun) :
-    //  - la première : lettres, accents et ponctuation de base ;
-    //  - la seconde (« Myfont2 ») : chiffres et symboles. Elle est utilisée automatiquement pour
-    //    les caractères absents de la première, tant que ce pointeur la garde chargée.
-    juce::Typeface::Ptr handTypeface;       // nullptr si le fichier est illisible
+    // Hand-drawn font, split over two files (75 characters at most each):
+    //  - the first one: letters, accents and basic punctuation;
+    //  - the second one ("Myfont2"): digits and symbols. It is used automatically for
+    //    characters missing from the first one, as long as this pointer keeps it loaded.
+    juce::Typeface::Ptr handTypeface;       // nullptr if the file cannot be read
     juce::Typeface::Ptr handSymbolsTypeface;
-    juce::Image paperTexture;               // petite mosaïque de grain de papier
+    juce::Image paperTexture;               // small tile of paper grain
 
     static constexpr const char* handSymbolsFamily = "Myfont2";
 };

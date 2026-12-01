@@ -44,17 +44,17 @@ namespace
 class WavetableTests final : public juce::UnitTest
 {
 public:
-    WavetableTests() : juce::UnitTest ("Wavetable et interpolation", "WaveSketch") {}
+    WavetableTests() : juce::UnitTest ("Wavetable and interpolation", "WaveSketch") {}
 
     void runTest() override
     {
         const auto sine = makeBasicShape (BasicShape::sine);
 
-        beginTest ("Lecture exacte sur les echantillons");
+        beginTest ("Exact read on the samples");
         for (int i = 0; i < kTableSize; i += 97)
             expectWithinAbsoluteError (readTable (sine.data(), (double) i / kTableSize), sine[(size_t) i], 1.0e-6f);
 
-        beginTest ("Interpolation entre deux echantillons (Hermite)");
+        beginTest ("Interpolation between two samples (Hermite)");
         {
             double maxError = 0.0;
             for (int i = 0; i < 10000; ++i)
@@ -65,11 +65,11 @@ public:
             expectLessThan (maxError, 1.0e-6);
         }
 
-        beginTest ("Bouclage continu en fin de periode");
+        beginTest ("Continuous wrap at the end of the period");
         expectWithinAbsoluteError (readTable (sine.data(), 1.0 - 0.25 / kTableSize),
                                    (float) std::sin (twoPi * (1.0 - 0.25 / kTableSize)), 1.0e-6f);
 
-        beginTest ("Formes de base dans [-1, 1]");
+        beginTest ("Basic shapes within [-1, 1]");
         for (auto shape : { BasicShape::sine, BasicShape::triangle, BasicShape::saw, BasicShape::square })
         {
             const auto data = makeBasicShape (shape);
@@ -85,14 +85,14 @@ public:
 class EnvelopeTests final : public juce::UnitTest
 {
 public:
-    EnvelopeTests() : juce::UnitTest ("Enveloppe ADSR", "WaveSketch") {}
+    EnvelopeTests() : juce::UnitTest ("ADSR envelope", "WaveSketch") {}
 
     void runTest() override
     {
         constexpr double sr = 48000.0;
         const auto p = EnvelopeParams::compute (sr, 0.01f, 0.1f, 0.5f, 0.2f);
 
-        beginTest ("Attaque, decay puis sustain");
+        beginTest ("Attack, decay then sustain");
         Envelope env;
         env.noteOn();
         int samples = 0;
@@ -107,7 +107,7 @@ public:
         expect (env.getStage() == Envelope::Stage::sustain);
         expectWithinAbsoluteError (env.getLevel(), 0.5f, 1.0e-3f);
 
-        beginTest ("Release jusqu'au silence");
+        beginTest ("Release down to silence");
         env.noteOff();
         samples = 0;
         while (env.isActive() && samples < (int) sr)
@@ -118,7 +118,7 @@ public:
         expect (! env.isActive());
         expectLessThan (samples, (int) (0.2 * sr));
 
-        beginTest ("Changement de sustain sans saut brusque");
+        beginTest ("Sustain change without a sudden jump");
         Envelope env2;
         env2.noteOn();
         for (int i = 0; i < (int) sr; ++i)
@@ -140,18 +140,18 @@ public:
 class SynthEngineTests final : public juce::UnitTest
 {
 public:
-    SynthEngineTests() : juce::UnitTest ("Moteur de synthese", "WaveSketch") {}
+    SynthEngineTests() : juce::UnitTest ("Synth engine", "WaveSketch") {}
 
     void runTest() override
     {
-        beginTest ("Hauteur juste a toutes les frequences d'echantillonnage");
+        beginTest ("Correct pitch at every sample rate");
         for (double sr : { 44100.0, 48000.0, 88200.0, 96000.0 })
         {
             TablePublisher publisher;
             SynthEngine engine (publisher);
             engine.prepare (sr);
             publisher.publish (WavetableSet::create (makeBasicShape (BasicShape::sine)));
-            engine.noteOn (69, 1.0f); // La 440 Hz
+            engine.noteOn (69, 1.0f); // A 440 Hz
             expectWithinAbsoluteError (countRisingZeroCrossings (renderEngine (engine, (int) sr, 512)), 440, 1);
         }
 
@@ -168,7 +168,7 @@ public:
             expectWithinAbsoluteError (countRisingZeroCrossings (renderEngine (engine, 48000, 512)), 880, 2);
         }
 
-        beginTest ("Velocite");
+        beginTest ("Velocity");
         {
             float peaks[2] {};
             for (int k = 0; k < 2; ++k)
@@ -183,7 +183,7 @@ public:
             expectWithinAbsoluteError (peaks[1] / peaks[0], 0.5f, 0.01f);
         }
 
-        beginTest ("16 voix maximum avec vol de voix");
+        beginTest ("16 voices maximum with voice stealing");
         {
             TablePublisher publisher;
             SynthEngine engine (publisher);
@@ -200,7 +200,7 @@ public:
                 expect (std::isfinite (v));
         }
 
-        beginTest ("Note off puis silence complet");
+        beginTest ("Note off then complete silence");
         {
             TablePublisher publisher;
             SynthEngine engine (publisher);
@@ -215,7 +215,7 @@ public:
             expectEquals (peak (renderEngine (engine, 1000, 256)), 0.0f);
         }
 
-        beginTest ("Pedale de sustain");
+        beginTest ("Sustain pedal");
         {
             TablePublisher publisher;
             SynthEngine engine (publisher);
@@ -233,7 +233,7 @@ public:
             expectEquals (engine.getNumActiveVoices(), 0);
         }
 
-        beginTest ("Resultat identique quelle que soit la taille des blocs");
+        beginTest ("Identical result whatever the block size");
         {
             std::vector<float> results[3];
             const int blockSizes[] = { 1, 37, 2048 };
@@ -251,7 +251,7 @@ public:
             expect (results[0] == results[2]);
         }
 
-        beginTest ("Changement de waveform pendant une note : pas de clic");
+        beginTest ("Waveform change during a note: no click");
         {
             TablePublisher publisher;
             SynthEngine engine (publisher);
@@ -262,7 +262,7 @@ public:
             engine.noteOn (69, 1.0f);
             auto before = renderEngine (engine, 4800, 256);
 
-            // Une waveform en opposition de phase : sans fondu, le signal sauterait d'un coup.
+            // A waveform in phase opposition: without a crossfade, the signal would jump at once.
             WaveformData inverted {};
             for (size_t i = 0; i < inverted.size(); ++i)
                 inverted[i] = -sine[i];
@@ -275,12 +275,12 @@ public:
             for (size_t i = 1; i < after.size(); ++i)
                 maxStep = std::max (maxStep, std::abs (after[i] - after[i - 1]));
 
-            // Pente maximale d'un sinus à 440 Hz d'amplitude 0,25 : ~0,0144 par échantillon.
+            // Maximum slope of a 440 Hz sine with an amplitude of 0.25: ~0.0144 per sample.
             expectLessThan (maxStep, 0.02f);
             publisher.collectGarbage();
         }
 
-        beginTest ("Publications rapides en rafale");
+        beginTest ("Rapid bursts of publications");
         {
             TablePublisher publisher;
             SynthEngine engine (publisher);

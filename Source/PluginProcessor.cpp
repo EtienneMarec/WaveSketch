@@ -9,7 +9,7 @@ namespace
 {
     const juce::Identifier stateType { "WaveSketchState" };
 
-    // Une étape de l'historique : l'état de la waveform avant et après la modification.
+    // One step of the history: the state of the waveform before and after the change.
     class WaveformChangeAction final : public juce::UndoableAction
     {
     public:
@@ -37,12 +37,12 @@ WaveSketchProcessor::WaveSketchProcessor()
     gainParam      = parameters.getRawParameterValue (params::gain);
     bendRangeParam = parameters.getRawParameterValue (params::bendRange);
 
-    // Première table construite tout de suite, pour que le son soit prêt dès le premier bloc.
+    // First table built straight away, so the sound is ready from the very first block.
     waveformState = WaveformState::fromSamples (makeBasicShape (BasicShape::sine));
     tablePublisher.publish (WavetableSet::create (waveformState.samples));
 
     keyboardState.addListener (this);
-    startTimerHz (10); // ramasse-miettes des anciennes tables
+    startTimerHz (10); // garbage collection of old tables
 }
 
 WaveSketchProcessor::~WaveSketchProcessor()
@@ -55,7 +55,7 @@ void WaveSketchProcessor::prepareToPlay (double sampleRate, int)
 {
     engine.prepare (sampleRate);
 
-    masterGain.reset (sampleRate, 0.05); // 50 ms pour suivre un changement de volume
+    masterGain.reset (sampleRate, 0.05); // 50 ms to follow a change of volume
     masterGain.setCurrentAndTargetValue (juce::Decibels::decibelsToGain (gainParam->load()));
 }
 
@@ -65,7 +65,7 @@ void WaveSketchProcessor::releaseResources()
 
 bool WaveSketchProcessor::isBusesLayoutSupported (const BusesLayout& layouts) const
 {
-    // Un synthé n'a pas d'entrée audio ; on accepte une sortie mono ou stéréo.
+    // A synth has no audio input; mono or stereo output is accepted.
     if (layouts.getMainInputChannelSet() != juce::AudioChannelSet::disabled())
         return false;
 
@@ -87,7 +87,7 @@ void WaveSketchProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::
     engine.setPitchBendRange (bendRangeParam->load());
     masterGain.setTargetValue (juce::Decibels::decibelsToGain (gainParam->load()));
 
-    // Notes jouées à la souris sur le clavier virtuel
+    // Notes played with the mouse on the virtual keyboard
     {
         const auto scope = keyboardFifo.read (keyboardFifo.getNumReady());
         scope.forEach ([this] (int index)
@@ -96,8 +96,8 @@ void WaveSketchProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::
         });
     }
 
-    // Le bloc est découpé aux positions des événements MIDI : chaque note démarre
-    // exactement à l'échantillon prévu par l'hôte, quelle que soit la taille du buffer.
+    // The block is split at the positions of the MIDI events: each note starts
+    // exactly on the sample requested by the host, whatever the buffer size.
     float* mono = buffer.getWritePointer (0);
     int position = 0;
 
@@ -145,7 +145,7 @@ void WaveSketchProcessor::setWaveformState (const WaveformState& newState)
         waveformState = newState;
     }
 
-    tableBuilder.requestBuild (newState.samples); // calcul en arrière-plan, puis publication vers l'audio
+    tableBuilder.requestBuild (newState.samples); // computed in the background, then published to the audio thread
     sendChangeMessage();
 }
 
@@ -217,13 +217,13 @@ void WaveSketchProcessor::setStateInformation (const void* data, int sizeInBytes
 {
     const auto xml = getXmlFromBinary (data, sizeInBytes);
     if (xml == nullptr)
-        return; // données illisibles : on garde l'état actuel
+        return; // unreadable data: keep the current state
 
     const auto root = juce::ValueTree::fromXml (*xml);
 
     if (root.hasType (parameters.state.getType()))
     {
-        // Ancien format (étapes 2 à 4) : uniquement les paramètres.
+        // Old format (steps 2 to 4): parameters only.
         parameters.replaceState (root);
         return;
     }
@@ -240,15 +240,15 @@ void WaveSketchProcessor::setStateInformation (const void* data, int sizeInBytes
     editorWidth = static_cast<int> (root.getProperty ("editorWidth", 0));
     editorHeight = static_cast<int> (root.getProperty ("editorHeight", 0));
 
-    // L'historique d'annulation ne concerne plus ce nouvel état. L'UndoManager n'est utilisable
-    // que depuis le message thread : si l'hôte nous appelle depuis un autre thread, le timer s'en charge.
+    // The undo history no longer applies to this new state. The UndoManager can only be used
+    // from the message thread: if the host calls us from another thread, the timer takes care of it.
     if (juce::MessageManager::existsAndIsCurrentThread())
         undoManager.clearUndoHistory();
     else
         undoHistoryNeedsClearing = true;
 }
 
-// Point d'entrée appelé par le wrapper JUCE (VST3 ou Standalone).
+// Entry point called by the JUCE wrapper (VST3 or Standalone).
 juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter()
 {
     return new WaveSketchProcessor();

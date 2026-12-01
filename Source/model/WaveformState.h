@@ -12,11 +12,11 @@ namespace wavesketch
 
 enum class EditMode
 {
-    freehand, // dessin libre échantillon par échantillon
-    points    // points de contrôle reliés par une courbe lisse
+    freehand, // free drawing, sample by sample
+    points    // control points joined by a smooth curve
 };
 
-// Un point de contrôle : x = position dans la période [0, 1), y = valeur [-1, 1].
+// A control point: x = position in the period [0, 1), y = value [-1, 1].
 struct ControlPoint
 {
     float x = 0.0f;
@@ -25,8 +25,8 @@ struct ControlPoint
     bool operator== (const ControlPoint& other) const noexcept { return x == other.x && y == other.y; }
 };
 
-// Tout ce qui décrit la waveform éditée : c'est ce qui est sauvegardé dans le projet
-// et dans les fichiers, et ce que l'annulation (Ctrl+Z) restaure.
+// Everything that describes the edited waveform: this is what gets saved in the project
+// and in files, and what undo (Ctrl+Z) restores.
 struct WaveformState
 {
     static constexpr int kMinPoints = 2;
@@ -34,8 +34,8 @@ struct WaveformState
     static constexpr int kPointsWhenConverting = 16;
 
     EditMode mode = EditMode::freehand;
-    WaveformData samples {};          // la courbe affichée et jouée (en mode points : calculée depuis les points)
-    std::vector<ControlPoint> points; // triés par x
+    WaveformData samples {};          // the curve shown and played (in points mode: computed from the points)
+    std::vector<ControlPoint> points; // sorted by x
 
     bool operator== (const WaveformState& other) const noexcept
     {
@@ -47,34 +47,34 @@ struct WaveformState
     static WaveformState fromSamples (const WaveformData& samples);
     static WaveformState fromPoints (std::vector<ControlPoint> points);
 
-    // Change de mode. Vers le mode points : réutilise les points existants s'ils correspondent
-    // encore au dessin, sinon en crée de nouveaux en échantillonnant la courbe actuelle.
+    // Changes mode. To points mode: reuses the existing points if they still match
+    // the drawing, otherwise creates new ones by sampling the current curve.
     WaveformState withMode (EditMode newMode) const;
 
-    // Sérialisation (projet Ableton et fichiers .wavesketch). Les nombres sont stockés en binaire
-    // (base64) pour une restauration exacte, au bit près.
+    // Serialisation (Ableton project and .wavesketch files). Numbers are stored as binary
+    // (base64) for an exact, bit-for-bit restore.
     juce::ValueTree toValueTree() const;
     static std::optional<WaveformState> fromValueTree (const juce::ValueTree&);
 
     static inline const juce::Identifier treeType { "WAVEFORM" };
 };
 
-// Courbe lisse et périodique passant par les points (Hermite cubique monotone, méthode de
-// Fritsch-Carlson) : la courbe ne dépasse jamais les points, donc pas de "bosses" parasites.
+// Smooth periodic curve through the points (monotone cubic Hermite, Fritsch-Carlson
+// method): the curve never overshoots the points, so there are no spurious "bumps".
 WaveformData renderPoints (const std::vector<ControlPoint>& points);
 
-// Trie, borne et dédoublonne une liste de points.
+// Sorts, clamps and removes duplicates from a list of points.
 std::vector<ControlPoint> sanitisePoints (std::vector<ControlPoint> points);
 
-// Fichiers de waveform (.wavesketch, format XML). Les erreurs sont des codes : c'est l'interface
-// qui les affiche dans la langue choisie.
+// Waveform files (.wavesketch, XML format). Errors are codes: the UI displays
+// them in the chosen language.
 inline constexpr const char* kWaveformFileExtension = ".wavesketch";
 
 enum class FileError
 {
     none,
-    notXml,          // fichier illisible ou pas du XML
-    invalidWaveform, // XML valide mais pas une waveform WaveSketch
+    notXml,          // unreadable file or not XML
+    invalidWaveform, // valid XML but not a WaveSketch waveform
     cannotWrite
 };
 

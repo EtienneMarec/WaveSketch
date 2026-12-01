@@ -33,7 +33,7 @@ void UiSettings::load()
     else if (savedLanguage == "en") language = i18n::Language::english;
     else                            language = i18n::getSystemLanguage();
 
-    // Le thème papier (dessiné) est le thème principal : c'est lui qu'on obtient par défaut.
+    // The paper (hand-drawn) theme is the main theme: it is the one you get by default.
     themeId = settings->getValue (themeKey) == "dark" ? theme::ThemeId::dark : theme::ThemeId::paper;
 }
 

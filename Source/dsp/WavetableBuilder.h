@@ -9,9 +9,9 @@
 namespace wavesketch
 {
 
-// Thread d'arrière-plan qui transforme une waveform dessinée en WavetableSet puis la publie.
-// L'interface reste fluide pendant le dessin, et le thread audio ne fait aucun calcul lourd.
-// Si plusieurs demandes arrivent pendant un calcul, seule la plus récente est traitée.
+// Background thread that turns a drawn waveform into a WavetableSet and publishes it.
+// The UI stays smooth while drawing, and the audio thread does no heavy computation.
+// If several requests arrive during a computation, only the most recent one is processed.
 class WavetableBuilder final : private juce::Thread
 {
 public:
@@ -28,7 +28,7 @@ public:
         stopThread (4000);
     }
 
-    // Appelée depuis l'interface. Ne bloque que le temps de copier 2048 valeurs.
+    // Called from the UI. Only blocks for the time it takes to copy 2048 values.
     void requestBuild (const WaveformData& waveform)
     {
         {
@@ -69,7 +69,7 @@ private:
 
     TablePublisher& publisher;
     juce::WaitableEvent wakeUp;
-    std::mutex mutex; // partagé uniquement entre l'interface et ce thread, jamais avec l'audio
+    std::mutex mutex; // shared only between the UI and this thread, never with the audio thread
     WaveformData pendingWaveform {};
     bool hasPendingRequest = false;
 

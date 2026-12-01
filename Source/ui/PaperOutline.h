@@ -2,14 +2,14 @@
 
 #include <juce_graphics/juce_graphics.h>
 
-// Contour exact de la feuille déchirée du croquis d'origine, extrait de la photo
-// (scripts/PaperOutline.cs). Coordonnées normalisées dans la boîte englobante de la feuille :
-// x et y vont de 0 à 1. La fenêtre du plugin garde exactement les proportions de la feuille.
+// Exact outline of the torn sheet of the original sketch, traced from the photo
+// (scripts/PaperOutline.cs). Coordinates are normalised in the bounding box of the sheet:
+// x and y go from 0 to 1. The plugin window keeps exactly the proportions of the sheet.
 namespace wavesketch::sheet
 {
 
-constexpr float kSheetAspectRatio = 1.1284f; // largeur / hauteur
-constexpr float kSheetInnerRect[4] = { 0.2462f, 0.1743f, 0.6486f, 0.8008f }; // plus grand rectangle dans la feuille (x, y, l, h)
+constexpr float kSheetAspectRatio = 1.1284f; // width / height
+constexpr float kSheetInnerRect[4] = { 0.2462f, 0.1743f, 0.6486f, 0.8008f }; // largest rectangle inside the sheet (x, y, w, h)
 constexpr float kSheetOutline[][2] = {
     { 0.2929f, 0.0010f },
     { 0.3336f, 0.0086f },
@@ -189,7 +189,7 @@ constexpr float kSheetOutline[][2] = {
     { 0.2929f, 0.0029f },
 };
 
-// Contour de la feuille, mis à l'échelle de la zone donnée (la fenêtre entière).
+// Outline of the sheet, scaled to the given area (the whole window).
 inline juce::Path outline (juce::Rectangle<float> area)
 {
     juce::Path path;
@@ -206,7 +206,7 @@ inline juce::Path outline (juce::Rectangle<float> area)
     return path;
 }
 
-// Plus grand rectangle entièrement contenu dans la feuille : c'est là que se place l'interface.
+// Largest rectangle entirely contained in the sheet: this is where the UI goes.
 inline juce::Rectangle<float> innerRect (juce::Rectangle<float> area)
 {
     return { area.getX() + kSheetInnerRect[0] * area.getWidth(), area.getY() + kSheetInnerRect[1] * area.getHeight(),

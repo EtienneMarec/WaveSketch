@@ -23,14 +23,14 @@ namespace
             peak = std::max (peak, std::abs (raw[static_cast<size_t> (i)]));
         }
 
-        // Le dessin occupe toute la hauteur de l'éditeur.
+        // The drawing fills the whole height of the editor.
         for (size_t i = 0; i < raw.size(); ++i)
             data[i] = static_cast<float> (peak > 0.0 ? raw[i] / peak : 0.0);
 
         return data;
     }
 
-    // Somme d'harmoniques : amplitudes[k] = amplitude de l'harmonique k + 1.
+    // Sum of harmonics: amplitudes[k] = amplitude of harmonic k + 1.
     WaveformData additive (std::initializer_list<double> amplitudes)
     {
         return generate ([amplitudes] (double t)

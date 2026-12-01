@@ -11,17 +11,17 @@ namespace
 {
     const Palette paperPalette {
         ThemeId::paper, true,
-        juce::Colour (0xfff4f0e6), // papier
-        juce::Colour (0x00000000), // panneaux : le papier transparaît
+        juce::Colour (0xfff4f0e6), // paper
+        juce::Colour (0x00000000), // panels: the paper shows through
         juce::Colour (0xfff9f6ef),
         juce::Colour (0xff1c1c1e),
-        juce::Colour (0xff1c1c1e), // encre noire
+        juce::Colour (0xff1c1c1e), // black ink
         juce::Colour (0xff1c1c1e),
-        juce::Colour (0xff6f6a60), // crayon gris
-        juce::Colour (0xff2747a0), // stylo bleu
-        juce::Colour (0xffffd84a), // surligneur jaune
+        juce::Colour (0xff6f6a60), // grey pencil
+        juce::Colour (0xff2747a0), // blue pen
+        juce::Colour (0xffffd84a), // yellow highlighter
         juce::Colour (0xff2747a0),
-        juce::Colour (0xffc63a2f), // stylo rouge
+        juce::Colour (0xffc63a2f), // red pen
         juce::Colour (0xffdcd5c5), juce::Colour (0xffc9c1ae), juce::Colour (0xff1c1c1e),
         juce::Colour (0xfffbf9f3), juce::Colour (0xff1c1c1e)
     };
@@ -49,7 +49,7 @@ namespace
     constexpr float kTooltipFontSize = 14.5f;
     constexpr float kTooltipPaddingX = 8.0f, kTooltipPaddingY = 5.0f;
 
-    // Texte d'info-bulle sur plusieurs lignes équilibrées, 380 pixels de large au maximum.
+    // Tooltip text over several balanced lines, 380 pixels wide at most.
     juce::TextLayout layoutTooltip (const juce::String& text, juce::Colour colour)
     {
         juce::AttributedString s;
@@ -77,15 +77,15 @@ const Palette& paletteOf (juce::Component& component)
 
 juce::Font handFont (float height)
 {
-    // Police dessinée à la main, intégrée au plugin (Resources/fonts), en deux fichiers : les lettres
-    // viennent de la première, les chiffres et symboles de la seconde. Segoe Print (manuscrite elle
-    // aussi) ne sert qu'en dernier recours, pour un caractère absent des deux.
+    // Hand-drawn font, embedded in the plugin (Resources/fonts), in two files: letters come
+    // from the first one, digits and symbols from the second one. Segoe Print (handwritten
+    // too) is only a last resort, for a character missing from both.
     const juce::SharedResourcePointer<UiResources> resources;
 
     if (resources->handTypeface == nullptr)
         return juce::Font (juce::FontOptions ("Segoe Print", height * 0.82f, juce::Font::plain));
 
-    // Ses lettres sont petites par rapport à sa hauteur nominale : on l'agrandit de 60 %.
+    // Its letters are small compared to its nominal height: it is enlarged by 60 %.
     return juce::Font (juce::FontOptions (resources->handTypeface)
                            .withHeight (height * 1.6f)
                            .withFallbacks ({ UiResources::handSymbolsFamily, "Segoe Print" })
@@ -179,7 +179,7 @@ void LookAndFeel::drawRotarySlider (juce::Graphics& g, int x, int y, int width, 
 
     if (p.handDrawn)
     {
-        // Croquis : un cercle au feutre, un arc au stylo bleu pour la valeur, une aiguille.
+        // Sketch: a felt-pen circle, a blue-pen arc for the value, a needle.
         const auto seed = sketch::seedFrom (slider.getName() + "knob" + juce::String (width));
         const float knobRadius = radius * 0.7f;
         const float arcRadius = radius * 0.92f;
@@ -206,7 +206,7 @@ void LookAndFeel::drawRotarySlider (juce::Graphics& g, int x, int y, int width, 
     const float trackWidth = juce::jmax (3.0f, radius * 0.14f);
     const float arcRadius = radius - trackWidth * 0.5f;
 
-    // Piste de fond puis arc de valeur
+    // Background track, then value arc
     juce::Path track;
     track.addCentredArc (centre.x, centre.y, arcRadius, arcRadius, 0.0f, startAngle, endAngle, true);
     g.setColour (p.outline);
@@ -217,7 +217,7 @@ void LookAndFeel::drawRotarySlider (juce::Graphics& g, int x, int y, int width, 
     g.setColour (hover ? p.accent.brighter (0.2f) : p.accent);
     g.strokePath (value, juce::PathStrokeType (trackWidth, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
 
-    // Bouton central et repère
+    // Centre knob and pointer
     const float knobRadius = arcRadius - trackWidth * 1.4f;
     g.setColour (hover ? p.panelRaised.brighter (0.08f) : p.panelRaised);
     g.fillEllipse (juce::Rectangle<float> (knobRadius * 2.0f, knobRadius * 2.0f).withCentre (centre));
@@ -241,7 +241,7 @@ void LookAndFeel::drawButtonBackground (juce::Graphics& g, juce::Button& button,
 
         if (on)
         {
-            // Coup de surligneur, un peu de travers comme à la main.
+            // Highlighter stroke, slightly askew as if done by hand.
             juce::Path marker;
             marker.addQuadrilateral (bounds.getX() + 2.0f, bounds.getY() + 3.0f,
                                      bounds.getRight() - 1.0f, bounds.getY() + 1.5f,
@@ -315,7 +315,7 @@ void LookAndFeel::drawComboBox (juce::Graphics& g, int width, int height, bool,
         g.setColour (p.ink);
         sketch::stroke (g, sketch::rectangle (bounds, seed, 1.0f, 2.5f), 1.6f);
 
-        // Petit « v » tracé au feutre
+        // Small felt-pen "v"
         const float s = juce::jmin (7.0f, bounds.getHeight() * 0.22f);
         const juce::Point<float> c (bounds.getRight() - s - 8.0f, bounds.getCentreY() + 1.0f);
         sketch::stroke (g, sketch::line (c.translated (-s, -s * 0.5f), c.translated (0.0f, s * 0.5f), seed + 9, 0.4f, 0.5f), 1.8f);
@@ -399,7 +399,7 @@ void LookAndFeel::drawTooltip (juce::Graphics& g, const juce::String& text, int 
 juce::Rectangle<int> LookAndFeel::getTooltipBounds (const juce::String& tipText, juce::Point<int> screenPos,
                                                     juce::Rectangle<int> parentArea)
 {
-    // Même mise en page que pour le dessin : la boîte a toujours la taille du texte agrandi.
+    // Same layout as for drawing: the box always matches the size of the enlarged text.
     const auto layout = layoutTooltip (tipText, palette->text);
     const int w = juce::roundToInt (layout.getWidth() + 2.0f * kTooltipPaddingX) + 2;
     const int h = juce::roundToInt (layout.getHeight() + 2.0f * kTooltipPaddingY) + 2;
@@ -418,7 +418,7 @@ void LookAndFeel::drawCornerResizer (juce::Graphics& g, int width, int height, b
         return;
     }
 
-    // Trois petits traits en diagonale, au feutre.
+    // Three small diagonal felt-pen strokes.
     const float w = static_cast<float> (width), h = static_cast<float> (height);
     g.setColour (palette->ink.withAlpha (isMouseOver || isMouseDragging ? 1.0f : 0.6f));
 
