@@ -13,7 +13,7 @@ et note ce qui ne va pas dans la colonne « Remarques » de la fin.
 
 ## 0. Préparation
 
-- [ ] `build.bat` se termine par « Build termine » et « 100% tests passed ».
+- [ ] `build.bat` se termine par « Build finished. » et « 100% tests passed ».
 - [ ] Copier **tout le dossier** `build\WaveSketch_artefacts\Release\VST3\WaveSketch.vst3` dans `C:\Program Files\Common Files\VST3` (Windows demande une autorisation administrateur).
 - [ ] Ableton : *Options → Préférences → Plug-ins* : activer **« Utiliser les dossiers système des plug-ins VST3 »**, puis cliquer sur **« Rescan »**.
 
@@ -190,7 +190,7 @@ Pour chaque échelle : *Paramètres Windows → Système → Écran → Échelle
 **Distribution**
 - [ ] `package.bat` crée `dist\WaveSketch-0.1.0-win64.zip` contenant `WaveSketch.vst3`, `WaveSketch.exe` et `INSTALLATION.txt`.
 - [ ] En suivant **uniquement** `INSTALLATION.txt` (sur un autre PC si possible), le plugin s'installe et apparaît dans Ableton.
-- [ ] `validate.bat` affiche « pluginval : SUCCES (rigueur 10) ».
+- [ ] `validate.bat` affiche « pluginval: SUCCESS (strictness 10) ».
 - [ ] Le `README.md` suffit à une autre personne pour cloner, compiler et installer le projet.
 
 ---
